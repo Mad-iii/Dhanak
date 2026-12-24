@@ -42,6 +42,7 @@ export const Checkout = () => {
     const [paymentMethod, setPaymentMethod] = useState<'card' | 'bank' | 'cod'>('cod');
     const [bankStep, setBankStep] = useState(1); // 1: account, 2: processing, 3: otp
     const [isProcessing, setIsProcessing] = useState(false);
+    const [orderNumber, setOrderNumber] = useState('');
 
     const formattedTotal = new Intl.NumberFormat('en-PK').format(finalTotal);
     const subtotalFormatted = new Intl.NumberFormat('en-PK').format(totalPrice);
@@ -94,9 +95,10 @@ export const Checkout = () => {
     const completeOrder = async () => {
         setIsProcessing(true);
         setErrors(({ order, ...rest }) => rest);
+        const newOrderNumber = `DHANAK-${Date.now()}`;
         try {
             await placeOrder({
-                orderNumber: `DHANAK-${Date.now()}`,
+                orderNumber: newOrderNumber,
                 total: finalTotal,
                 customerName: `${formData.firstName} ${formData.lastName}`,
                 address: `${formData.address}, ${formData.city}`,
@@ -108,6 +110,7 @@ export const Checkout = () => {
                     productId: i.id ?? null,
                 })),
             });
+            setOrderNumber(newOrderNumber);
             setStep(3);
         } catch (error: any) {
             console.error('Order failed:', error);
@@ -468,7 +471,7 @@ export const Checkout = () => {
                                             <ShieldCheck className="w-16 h-16 text-brand-black" />
                                         </div>
                                         <h3 className="text-5xl font-display font-black italic mb-6">Rainbow Claimed!</h3>
-                                        <p className="text-xl font-bold mb-12 max-w-sm mx-auto">Your order #7712 is being prepared with heritage and soul. See you soon in the circle.</p>
+                                        <p className="text-xl font-bold mb-12 max-w-sm mx-auto">Your order <span className="break-all">{orderNumber}</span> is being prepared with heritage and soul. See you soon in the circle.</p>
                                         <button
                                             onClick={() => navigate('/')}
                                             className="inline-block bg-brand-black text-white px-12 py-6 text-sm font-black uppercase tracking-[0.3em] hover:bg-brand-turquoise transition-all shadow-[10px_10px_0px_#FF0080] active:shadow-none active:translate-x-1 active:translate-y-1 cursor-pointer"
