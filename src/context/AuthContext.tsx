@@ -1,6 +1,6 @@
 import React, { createContext, useContext, useEffect, useState } from 'react';
 import { Session, User } from '@supabase/supabase-js';
-import { supabase } from '../lib/supabase';
+import { assertGoogleAvailable, supabase } from '../lib/supabase';
 
 // ---------------------------------------------------------------------------
 // The shape exposed to the rest of the app is identical to before.
@@ -75,8 +75,9 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
                 setUser(u);
                 syncCustomerWithPortal(u.email, u.displayName);
             }
-            setLoading(false);
-        });
+        }).catch(e => {
+            console.error('Could not restore session:', e);
+        }).finally(() => setLoading(false));
 
         // Subscribe to auth changes (login, logout, token refresh)
         const { data: { subscription } } = supabase.auth.onAuthStateChange(
@@ -117,6 +118,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     };
 
     const loginWithGoogle = async () => {
+        await assertGoogleAvailable();
         const { error } = await supabase.auth.signInWithOAuth({
             provider: 'google',
             options: {

@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { X, Chrome } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
+import { oauthError } from '../lib/supabase';
 
 interface Props {
     onClose: () => void;
@@ -15,7 +16,7 @@ export const AuthModal: React.FC<Props> = ({ onClose, onSuccess, required = fals
     const [email, setEmail] = useState('');
     const [password, setPassword] = useState('');
     const [name, setName] = useState('');
-    const [error, setError] = useState('');
+    const [error, setError] = useState(oauthError);
     const [loading, setLoading] = useState(false);
 
     const handle = async () => {
