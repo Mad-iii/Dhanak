@@ -1,9 +1,8 @@
 import { Product, PortalProduct } from '../types';
+import { supabase } from '../lib/supabase';
 
 const PORTAL_URL = import.meta.env.VITE_PORTAL_URL;
 const STORE_SLUG = import.meta.env.VITE_STORE_SLUG;
-const INGEST_SECRET = import.meta.env.VITE_INGEST_SECRET;
-const STORE_ID = import.meta.env.VITE_STORE_ID;
 
 export async function fetchProducts(): Promise<Product[]> {
     console.log('Fetching from:', `${PORTAL_URL}/api/public/products?store=${STORE_SLUG}`);
@@ -47,23 +46,27 @@ function categoryColor(category?: string): string {
     }
 }
 
-async function sendToPortal(type: string, data: object) {
-    try {
-        await fetch(`${PORTAL_URL}/api/ingest`, {
-            method: 'POST',
-            headers: {
-                'Content-Type': 'application/json',
-                'x-ingest-secret': INGEST_SECRET,
-            },
-            body: JSON.stringify({ type, storeId: STORE_ID, data }),
-        });
-    } catch (err) {
-        console.error('Portal ingest failed:', err);
+// Goes through our own server (api/orders.js), which holds the portal secret.
+// Throws when the order was not saved, so checkout never reports a false success.
+export async function placeOrder(order: {
+    orderNumber: string;
+    total: number;
+    customerName: string;
+    address: string;
+    phone: string;
+    items: { name: string; quantity: number; price: number; productId: string | null }[];
+}): Promise<void> {
+    const { data: { session } } = await supabase.auth.getSession();
+    const res = await fetch('/api/orders', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+            Authorization: `Bearer ${session?.access_token ?? ''}`,
+        },
+        body: JSON.stringify(order),
+    });
+    if (!res.ok) {
+        const body = await res.json().catch(() => null);
+        throw new Error(body?.error ?? 'Could not place the order');
     }
 }
-
-export const portal = {
-    orderCreated: (orderData: any) => sendToPortal('ORDER_CREATED', orderData),
-    pageVisit: (page: string, sessionId?: string) => sendToPortal('PAGE_VISIT', { page, sessionId }),
-    customerRegistered: (email: string, name?: string) => sendToPortal('CUSTOMER_REGISTERED', { email, name }),
-};

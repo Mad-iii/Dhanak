@@ -3,6 +3,7 @@ import path from "path";
 import { fileURLToPath } from "url";
 import { createServer as createViteServer } from "vite";
 import fs from "fs";
+import ordersHandler from "./api/orders.js";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -44,6 +45,8 @@ async function startServer() {
     }
     next();
   });
+
+  app.post("/api/orders", ordersHandler);
 
   app.post("/api/payment/init", async (req, res) => {
     try {

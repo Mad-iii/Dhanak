@@ -5,7 +5,7 @@ import { ShieldCheck, Truck, CreditCard } from 'lucide-react';
 import { BackgroundOverlay } from '../components/Layout';
 import { useCart } from '../context/CartContext';
 import { useAuth } from '../context/AuthContext';
-import { portal } from '../services/portal';
+import { placeOrder } from '../services/portal';
 export const Checkout = () => {
     const navigate = useNavigate();
     const [step, setStep] = useState(1);
@@ -91,21 +91,30 @@ export const Checkout = () => {
         }
     };
 
-    const sendOrderToPortal = () => {
-        portal.orderCreated({
-            orderNumber: `DHANAK-${Date.now()}`,
-            total: finalTotal,
-            customerName: `${formData.firstName} ${formData.lastName}`,
-            customerEmail: user?.email ?? undefined,
-            address: `${formData.address}, ${formData.city}`,
-            phone: formData.phone,
-            items: cart.map(i => ({
-                name: i.name,
-                quantity: i.quantity,
-                price: parseFloat(String(i.price).replace(/,/g, "")),
-                productId: i.id ?? null,
-            })),
-        });
+    const completeOrder = async () => {
+        setIsProcessing(true);
+        setErrors(({ order, ...rest }) => rest);
+        try {
+            await placeOrder({
+                orderNumber: `DHANAK-${Date.now()}`,
+                total: finalTotal,
+                customerName: `${formData.firstName} ${formData.lastName}`,
+                address: `${formData.address}, ${formData.city}`,
+                phone: formData.phone,
+                items: cart.map(i => ({
+                    name: i.name,
+                    quantity: i.quantity,
+                    price: parseFloat(String(i.price).replace(/,/g, "")),
+                    productId: i.id ?? null,
+                })),
+            });
+            setStep(3);
+        } catch (error: any) {
+            console.error('Order failed:', error);
+            setErrors(prev => ({ ...prev, order: `${error.message}. Your order was not placed.` }));
+        } finally {
+            setIsProcessing(false);
+        }
     };
 
     const handleOnlineBanking = async () => {
@@ -146,11 +155,7 @@ export const Checkout = () => {
             return;
         }
         setIsProcessing(true);
-        setTimeout(() => {
-            setIsProcessing(false);
-            sendOrderToPortal();
-            setStep(3);
-        }, 1500);
+        setTimeout(completeOrder, 1500);
     };
 
     const handleFinalPurchase = async () => {
@@ -170,19 +175,14 @@ export const Checkout = () => {
                 const data = await response.json();
                 if (!data.success) throw new Error(data.error);
 
-                setTimeout(() => {
-                    setIsProcessing(false);
-                    sendOrderToPortal();
-                    setStep(3);
-                }, 2000);
+                setTimeout(completeOrder, 2000);
             } catch (error) {
                 console.error('Safepay Error:', error);
                 setIsProcessing(false);
                 setErrors(prev => ({ ...prev, cardNumber: 'Safepay Connection Failed' }));
             }
         } else if (paymentMethod === 'cod') {
-            sendOrderToPortal();
-            setStep(3);
+            await completeOrder();
         }
     };
 
@@ -415,6 +415,8 @@ export const Checkout = () => {
                                                 </div>
                                             )}
                                         </div>
+
+                                        {errors.order && <p className="text-[10px] font-bold text-brand-magenta uppercase">{errors.order}</p>}
 
                                         <div className="flex gap-4">
                                             <button
