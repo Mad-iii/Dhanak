@@ -39,7 +39,7 @@ export const Checkout = () => {
         otp: ''
     });
     const [errors, setErrors] = useState<Record<string, string>>({});
-    const [paymentMethod, setPaymentMethod] = useState<'card' | 'bank' | 'cod'>('card');
+    const [paymentMethod, setPaymentMethod] = useState<'card' | 'bank' | 'cod'>('cod');
     const [bankStep, setBankStep] = useState(1); // 1: account, 2: processing, 3: otp
     const [isProcessing, setIsProcessing] = useState(false);
 
@@ -301,10 +301,10 @@ export const Checkout = () => {
                                             )}
                                         </div>
 
-                                        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                                        {/* Card and bank need /api/payment/init, which only exists in server.ts, not on
+                                            Vercel. Add { id: 'card' } and { id: 'bank' } back once Safepay works live. */}
+                                        <div className="grid grid-cols-1 gap-4">
                                             {[
-                                                { id: 'card', name: 'PAY WITH CARD', icon: CreditCard },
-                                                { id: 'bank', name: 'ONLINE BANKING', icon: ShieldCheck },
                                                 { id: 'cod', name: 'CASH ON DELIVERY', icon: Truck }
                                             ].map(m => (
                                                 <button
