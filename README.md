@@ -11,6 +11,19 @@ Live site: https://dhanak.vercel.app
 - **Products, orders and reviews:** come from and go to [Owner-portal](https://github.com/Mad-iii/Owner-portal), the store owner's dashboard.
 - **Server routes:** `api/` holds small Vercel functions that talk to the portal, so its secrets never reach the browser. An order is accepted only from a signed-in shopper.
 
+## Architecture
+
+```mermaid
+flowchart LR
+    S[Shopper] --> W[Dhanak storefront]
+    W <--> A[Supabase Auth<br/>Google or email]
+    W -->|browse products| P[Owner Portal]
+    W -->|order with sign-in token| O[api/orders]
+    O -->|check the shopper| A
+    O -->|secret stays on the server| P
+    P --> D[(Database)]
+```
+
 ## Run it locally
 
 ```bash
@@ -41,6 +54,6 @@ Never give a server-only value a `VITE_` prefix: Vite puts those in the public J
 
 Card and online banking payments are hidden at checkout until Safepay is set up on the live site.
 
-## Licence
+## License
 
 MIT. See [LICENSE](LICENSE).
