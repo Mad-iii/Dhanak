@@ -51,8 +51,8 @@ async function startServer() {
   app.post("/api/payment/init", async (req, res) => {
     try {
       const { amount, currency = "PKR", customerName, customerEmail, items } = req.body;
-      const secretKey = process.env.SAFEPAY_SECRET_KEY || "sec_c80a2be3-bcd1-4f8c-ba74-d763fb9285dc";
-      const merchantCode = "sec_c80a2be3-bcd1-4f8c-ba74-d763fb9285dc";
+      const merchantCode = process.env.SAFEPAY_SECRET_KEY;
+      if (!merchantCode) return res.status(500).json({ error: "SAFEPAY_SECRET_KEY env var not set" });
 
       console.log(`[SAFEPAY] Initializing payment: ${amount} ${currency}`);
 

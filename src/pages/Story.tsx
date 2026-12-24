@@ -22,8 +22,8 @@ export const Story = () => {
                         <div className="md:col-span-6">
                             <div className="relative aspect-square border-4 border-brand-black p-4 bg-white shadow-[20px_20px_0px_#FFE600] group">
                                 <img 
-                                    src="https://images.unsplash.com/photo-1620331700435-081e6fa39b81?q=80&w=1200&auto=format&fit=crop" 
-                                    alt="Artisan at work" 
+                                    src="/bangles.webp" 
+                                    alt="Hand-painted Dhanak bangles" 
                                     className="w-full h-full object-cover grayscale group-hover:grayscale-0 transition-all duration-1000"
                                     referrerPolicy="no-referrer"
                                 />

@@ -253,11 +253,10 @@ export const ProductDetail = () => {
                         <div className="relative">
                             <div className="border-4 border-brand-ivory aspect-square overflow-hidden shadow-[16px_16px_0px_#FF0080]">
                                 <img
-                                    src="https://images.unsplash.com/photo-1590548784585-643d2b9f2922?w=800"
-                                    alt="Artisan Hands"
+                                    src="/jhumka.webp"
+                                    alt="Dhanak earrings held in a hand"
                                     referrerPolicy="no-referrer"
                                     className="w-full h-full object-cover grayscale hover:grayscale-0 transition-all duration-1000"
-                                    onError={(e) => { (e.target as HTMLImageElement).src = "https://placehold.co/800x800/FF0080/FFFFFF?text=ARTISAN"; }}
                                 />
                             </div>
                         </div>

@@ -713,7 +713,7 @@ class App {
   ) {
     const defaultItems = [
       {
-        image: `https://images.unsplash.com/photo-1515562141207-7a88fb0ce33e?q=80&w=800&auto=format&fit=crop`,
+        image: '/jhumka.webp',
         text: 'Dhanak Heritage • PKR 15,000',
         id: '1'
       }

@@ -57,7 +57,7 @@ const Hero = () => {
                                 initial={{ opacity: 0, scale: 0.8, rotate: -5 }}
                                 animate={{ opacity: 1, scale: 1, rotate: 0 }}
                                 transition={{ duration: 1, ease: "easeOut" }}
-                                src="/Hero_Model.png"
+                                src="/hero-model.webp"
                                 alt="Dhanak Jewel Model"
                                 className="w-full h-full object-contain relative z-10 drop-shadow-[20px_20px_0px_#FF0080] md:drop-shadow-[40px_40px_0px_#FF0080]"
                             />
@@ -115,7 +115,7 @@ const FeaturedProducts = () => {
                             initial={{ opacity: 0, x: 50 }}
                             whileInView={{ opacity: 1, x: 0 }}
                             viewport={{ once: true, amount: 0.1 }}
-                            src="/Catalogue_Model.png"
+                            src="/catalogue-model.webp"
                             alt="Catalogue Model"
                             className="w-full h-full object-contain transition-all duration-1000"
                         />
@@ -180,11 +180,10 @@ const CategoryGrid = () => {
                     {/* Earrings */}
                     <Link to="/shop" className="md:col-span-8 md:row-span-1 group relative overflow-hidden border-4 border-brand-black shadow-[12px_12px_0px_#FF0080] bg-white">
                         <img
-                            src="/JHUMKA1.png"
+                            src="/jhumka.webp"
                             alt="Earrings"
                             referrerPolicy="no-referrer"
                             className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-1000"
-                            onError={(e) => { (e.target as HTMLImageElement).src = "https://images.unsplash.com/photo-1632766346170-9e5c2782c54f?w=1200"; }}
                         />
                         <div className="absolute inset-x-0 bottom-0 h-1/3 bg-gradient-to-t from-brand-magenta/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
                         <div className="absolute bottom-8 left-8">
@@ -215,11 +214,10 @@ const CategoryGrid = () => {
                     {/* Bangles */}
                     <Link to="/shop" className="md:col-span-4 md:row-span-1 group relative overflow-hidden border-4 border-brand-black shadow-[12px_12px_0px_#00C2C7] bg-white">
                         <img
-                            src="/BANGLE1.png"
+                            src="/bangles.webp"
                             alt="Bangles"
                             referrerPolicy="no-referrer"
                             className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-1000"
-                            onError={(e) => { (e.target as HTMLImageElement).src = "https://images.unsplash.com/photo-1611591439978-21fb9f8e404b?w=800"; }}
                         />
                         <div className="absolute inset-0 bg-brand-turquoise/5 group-hover:bg-brand-turquoise/0 transition-colors" />
                         <div className="absolute bottom-8 left-8">
