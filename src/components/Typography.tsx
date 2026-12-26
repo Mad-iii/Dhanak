@@ -35,7 +35,7 @@ export const RevealText = ({ text, className = "" }: { text: string, className?:
 
     return (
         <motion.h2
-            style={{ overflow: "hidden", display: "flex", flexWrap: "wrap" }}
+            style={{ display: "flex", flexWrap: "wrap" }}
             variants={container}
             initial="hidden"
             whileInView="visible"

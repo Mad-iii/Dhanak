@@ -23,7 +23,7 @@ export const Story = () => {
                             <div className="relative aspect-square border-4 border-brand-black p-4 bg-white shadow-[20px_20px_0px_#FFE600] group">
                                 <img 
                                     src="/bangles.webp" 
-                                    alt="Hand-painted Dhanak bangles" 
+                                    alt="Dhanak bangles in six colors" 
                                     className="w-full h-full object-cover grayscale group-hover:grayscale-0 transition-all duration-1000"
                                     referrerPolicy="no-referrer"
                                 />
@@ -51,7 +51,7 @@ export const Story = () => {
 
                     <div className="grid grid-cols-1 md:grid-cols-3 gap-12">
                         {[
-                            { title: 'The Craft', text: 'Handcrafted by 4th generation artisans in Lahore and Amritsar using century-old techniques.', color: 'text-brand-turquoise' },
+                            { title: 'The Craft', text: 'Inspired by the jewelry traditions of Lahore and Amritsar.', color: 'text-brand-turquoise' },
                             { title: 'The Vision', text: 'Fusing heavy-duty metalwork with vivid gemstones for the bold, maximalist soul.', color: 'text-brand-magenta' },
                             { title: 'The Future', text: 'Creating a circular ecosystem where heritage thrives and artisans are celebrated.', color: 'text-brand-coral' }
                         ].map((item, idx) => (

@@ -713,7 +713,7 @@ class App {
   ) {
     const defaultItems = [
       {
-        image: '/jhumka.webp',
+        image: '/products/phool-jhumka.webp',
         text: 'Dhanak Heritage • PKR 15,000',
         id: '1'
       }

@@ -1,5 +1,6 @@
 import { Product, PortalProduct } from '../types';
 import { supabase } from '../lib/supabase';
+import { lookOf } from '../lib/looks';
 
 const PORTAL_URL = import.meta.env.VITE_PORTAL_URL;
 const STORE_SLUG = import.meta.env.VITE_STORE_SLUG;
@@ -12,12 +13,10 @@ export async function fetchProducts(): Promise<Product[]> {
     const data: PortalProduct[] = await res.json();
     console.log('Products received:', data);
     return data.map((p) => {
-        // Build gallery: prefer images array, fall back to single img
-        const gallery: string[] = p.images?.length
-            ? p.images
-            : p.img
-                ? [p.img]
-                : ['https://placehold.co/800x1200/1A0A00/FFE600?text=DHANAK'];
+        const look = lookOf(p);
+        const gallery: string[] = look.gallery.length
+            ? look.gallery
+            : ['https://placehold.co/800x1200/1A0A00/FFE600?text=DHANAK'];
 
         return {
             id: p.id,
@@ -26,11 +25,11 @@ export async function fetchProducts(): Promise<Product[]> {
             img: gallery[0],                         // main image is always first in gallery
             images: gallery,
             gallery,
-            color: categoryColor(p.category),
+            color: look.color ?? categoryColor(p.category),
             tag: p.category || 'Heritage',
             category: p.category ?? 'Accessories',
-            description: p.description || '',
-            materials: p.materials || '',
+            description: look.description,
+            materials: look.materials,
             sku: p.sku,
             stock: p.stock,
         };

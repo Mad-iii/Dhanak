@@ -127,7 +127,7 @@ const FeaturedProducts = () => {
                     whileInView={{ opacity: 1, y: 0 }}
                     viewport={{ once: true, amount: 0.2 }}
                     transition={{ duration: 0.8, delay: 0.2 }}
-                    className="flex-grow relative mt-10"
+                    className="flex-grow relative mt-10 mx-[calc(50%-50vw)]"
                 >
                     <CircularGallery
                         items={galleryItems}
@@ -179,18 +179,20 @@ const CategoryGrid = () => {
                 <div className="grid grid-cols-1 md:grid-cols-12 md:grid-rows-2 gap-8 h-auto md:h-[900px]">
                     {/* Earrings */}
                     <Link to="/shop" className="md:col-span-8 md:row-span-1 group relative overflow-hidden border-4 border-brand-black shadow-[12px_12px_0px_#FF0080] bg-white">
-                        <img
-                            src="/jhumka.webp"
-                            alt="Earrings"
-                            referrerPolicy="no-referrer"
-                            className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-1000"
-                        />
+                        <picture>
+                            <source media="(min-width: 768px)" srcSet="/earrings.webp" />
+                            <img
+                                src="/products/phool-jhumka.webp"
+                                alt="Earrings"
+                                className="w-full aspect-[4/5] md:aspect-auto md:h-full object-cover group-hover:scale-110 transition-transform duration-1000"
+                            />
+                        </picture>
                         <div className="absolute inset-x-0 bottom-0 h-1/3 bg-gradient-to-t from-brand-magenta/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
                         <div className="absolute bottom-8 left-8">
-                            <h4 className="text-6xl font-display font-black text-brand-black italic tracking-tighter">Earrings</h4>
+                            <h4 className="text-4xl md:text-6xl font-display font-black text-brand-black italic tracking-tighter">Earrings</h4>
                             <p className="text-xs font-black uppercase tracking-widest text-brand-magenta">Whispering Heritage</p>
                         </div>
-                        <div className="absolute top-8 right-8 bg-white border-2 border-brand-black p-4 rotate-12 group-hover:rotate-0 transition-transform">
+                        <div className="absolute top-3 right-3 md:top-8 md:right-8 bg-white border-2 border-brand-black p-2 md:p-4 rotate-12 group-hover:rotate-0 transition-transform">
                             <ShoppingBag className="w-6 h-6" />
                         </div>
                     </Link>
@@ -198,15 +200,15 @@ const CategoryGrid = () => {
                     {/* Necklaces */}
                     <Link to="/shop" className="md:col-span-4 md:row-span-2 group relative overflow-hidden border-4 border-brand-black shadow-[12px_12px_0px_#FFE600] bg-white">
                         <img
-                            src="https://images.unsplash.com/photo-1599643478518-a784e5dc4c8f?w=800"
+                            src="/necklaces.webp"
                             alt="Necklaces"
                             referrerPolicy="no-referrer"
                             className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-1000"
                             onError={(e) => { (e.target as HTMLImageElement).src = "https://placehold.co/800x1200/FFE600/1A0A00?text=NECKLACES"; }}
                         />
                         <div className="absolute inset-0 bg-brand-yellow/5 group-hover:bg-brand-yellow/0 transition-colors" />
-                        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 text-center w-full">
-                            <h4 className="text-5xl font-display font-black text-white italic tracking-tighter leading-tight drop-shadow-lg">Necklace <br /> Rituals</h4>
+                        <div className="absolute bottom-8 left-1/2 -translate-x-1/2 text-center w-full">
+                            <h4 className="text-5xl font-display font-black text-white italic tracking-tighter leading-tight drop-shadow-lg">Necklaces</h4>
                             <div className="w-12 h-1 bg-brand-magenta mx-auto mt-4" />
                         </div>
                     </Link>
@@ -229,15 +231,15 @@ const CategoryGrid = () => {
                     {/* Accessories */}
                     <Link to="/shop" className="md:col-span-4 md:row-span-1 group relative overflow-hidden border-4 border-brand-black shadow-[12px_12px_0px_#FF4D1C] bg-white">
                         <img
-                            src="https://images.unsplash.com/photo-1589128777073-263566ae5e4d?w=800"
+                            src="/accessories.webp"
                             alt="Accessories"
                             referrerPolicy="no-referrer"
                             className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-1000"
                             onError={(e) => { (e.target as HTMLImageElement).src = "https://placehold.co/800x600/FF4D1C/FFFFFF?text=ACCESSORIES"; }}
                         />
-                        <div className="absolute inset-x-0 bottom-0 h-1/3 bg-gradient-to-t from-brand-black/20 to-transparent group-hover:from-transparent transition-all" />
+                        <div className="absolute inset-x-0 bottom-0 h-1/3 bg-gradient-to-t from-brand-black/40 to-transparent transition-all" />
                         <div className="absolute bottom-8 left-8">
-                            <h4 className="text-4xl font-display font-black text-brand-ivory italic tracking-tighter drop-shadow-md">Artifacts</h4>
+                            <h4 className="text-4xl font-display font-black text-brand-ivory italic tracking-tighter">Accessories</h4>
                         </div>
                     </Link>
                 </div>

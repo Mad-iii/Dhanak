@@ -34,7 +34,7 @@ export const TiltCard = ({ children, className = "" }: { children: React.ReactNo
             }}
             className={className}
         >
-            <div style={{ transform: "translateZ(50px)" }}>
+            <div className="h-full" style={{ transform: "translateZ(50px)" }}>
                 {children}
             </div>
         </motion.div>

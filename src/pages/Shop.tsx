@@ -156,7 +156,7 @@ export const Shop = () => {
                                                 )}
                                             </Link>
                                             <div className="absolute top-4 left-4 md:top-6 md:left-6 flex flex-col gap-2">
-                                                <div className={`${p.color} text-white px-3 md:px-4 py-0.5 md:py-1 text-[8px] md:text-[10px] font-black uppercase tracking-widest border border-brand-black`}>
+                                                <div className={`${p.color} ${p.color === 'bg-brand-yellow' ? 'text-brand-black' : 'text-white'} px-3 md:px-4 py-0.5 md:py-1 text-[8px] md:text-[10px] font-black uppercase tracking-widest border border-brand-black`}>
                                                     {p.tag || "Heritage"}
                                                 </div>
                                                 <button
@@ -264,7 +264,7 @@ const QuickViewModal = ({ product, onClose, onAdd }: { product: Product; onClose
 
                 <div className="w-full md:w-1/2 p-8 md:p-12 overflow-y-auto no-scrollbar bg-brand-ivory flex flex-col">
                     <div className="mb-8">
-                        <span className={`inline-block px-4 py-1 text-[10px] font-black uppercase tracking-widest text-white border border-brand-black mb-4 ${product.color}`}>
+                        <span className={`inline-block px-4 py-1 text-[10px] font-black uppercase tracking-widest border border-brand-black mb-4 ${product.color} ${product.color === 'bg-brand-yellow' ? 'text-brand-black' : 'text-white'}`}>
                             {product.category} • {product.tag || 'Heritage'}
                         </span>
                         <h2 className="text-4xl md:text-5xl font-display font-black uppercase italic tracking-tighter text-brand-black leading-tight mb-4">

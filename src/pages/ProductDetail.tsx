@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useParams, Link, useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'motion/react';
-import { ShoppingBag, ArrowLeft, Star, Heart, Share2, Check } from 'lucide-react';
+import { ShoppingBag, ArrowLeft, Heart, Share2, Check } from 'lucide-react';
 import { useProducts } from '../context/ProductsContext';
 import { BackgroundOverlay, DhanakMandala } from '../components/Layout';
 import { useCart } from '../context/CartContext';
@@ -133,12 +133,9 @@ export const ProductDetail = () => {
                     {/* Details */}
                     <div className="lg:col-span-5">
                         <div className="flex items-center gap-4 mb-6">
-                            <span className={`px-4 py-1 text-[10px] font-black uppercase tracking-widest text-white ${product.color} border border-brand-black shadow-[4px_4px_0px_#000]`}>
+                            <span className={`px-4 py-1 text-[10px] font-black uppercase tracking-widest ${product.color} ${product.color === 'bg-brand-yellow' ? 'text-brand-black' : 'text-white'} border border-brand-black shadow-[4px_4px_0px_#000]`}>
                                 {product.tag || 'Heritage'}
                             </span>
-                            <div className="flex items-center gap-1 text-brand-yellow">
-                                {[...Array(5)].map((_, i) => <Star key={i} className="w-4 h-4 fill-current stroke-brand-black stroke-2" />)}
-                            </div>
                         </div>
 
                         <h2 className="text-4xl md:text-8xl font-palmor font-black text-brand-black mb-4 leading-tight uppercase italic text-shadow-rituals">{product.name}</h2>
@@ -245,16 +242,12 @@ export const ProductDetail = () => {
                             <p className="text-lg md:text-xl font-medium leading-relaxed opacity-80 mb-8">
                                 Every curve of this piece was born in the heart of Lahore, where artisans have been speaking the language of gold and glass for five centuries.
                             </p>
-                            <div className="flex items-center gap-4 text-brand-yellow">
-                                <Star className="w-5 h-5 fill-current" />
-                                <span className="text-xs font-black uppercase tracking-widest">Certified Heritage Craft</span>
-                            </div>
                         </div>
                         <div className="relative">
                             <div className="border-4 border-brand-ivory aspect-square overflow-hidden shadow-[16px_16px_0px_#FF0080]">
                                 <img
-                                    src="/jhumka.webp"
-                                    alt="Dhanak earrings held in a hand"
+                                    src="/products/phool-jhumka.webp"
+                                    alt="Dhanak jhumka earrings"
                                     referrerPolicy="no-referrer"
                                     className="w-full h-full object-cover grayscale hover:grayscale-0 transition-all duration-1000"
                                 />
