@@ -10,7 +10,7 @@ export const Checkout = () => {
     const navigate = useNavigate();
     const [step, setStep] = useState(1);
     const { cart, totalPrice, clearCart } = useCart();
-    const { user } = useAuth();
+    const { user, askSignIn } = useAuth();
 
     // Auto-fill form from Google account on first load
     useEffect(() => {
@@ -88,11 +88,13 @@ export const Checkout = () => {
 
     const proceedToPayment = () => {
         if (validateStep1()) {
+            if (!user) return askSignIn(); // an order needs an account
             setStep(2);
         }
     };
 
     const completeOrder = async () => {
+        if (!user) return askSignIn();
         setIsProcessing(true);
         setErrors(({ order, ...rest }) => rest);
         const newOrderNumber = `DHANAK-${Date.now()}`;

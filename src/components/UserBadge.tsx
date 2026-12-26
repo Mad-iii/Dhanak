@@ -4,7 +4,7 @@ import { LogOut, User } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 
 export const UserBadge: React.FC = () => {
-    const { user, logout } = useAuth();
+    const { user, logout, askSignIn } = useAuth();
     const [open, setOpen] = useState(false);
     const ref = useRef<HTMLDivElement>(null);
 
@@ -19,7 +19,13 @@ export const UserBadge: React.FC = () => {
         return () => document.removeEventListener('mousedown', handler);
     }, []);
 
-    if (!user) return null;
+    if (!user) {
+        return (
+            <button onClick={askSignIn} aria-label="Sign in" title="Sign in" className="hover:text-brand-magenta transition-colors">
+                <User className="w-6 h-6" />
+            </button>
+        );
+    }
 
     const firstName = user.displayName?.split(' ')[0] ?? user.email?.split('@')[0] ?? '?';
     const initials = (user.displayName ?? user.email ?? '?')

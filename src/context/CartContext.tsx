@@ -4,7 +4,10 @@ import { useAuth } from './AuthContext';
 
 interface CartContextType {
   cart: CartItem[];
-  addToCart: (product: Product, onNeedAuth?: () => void) => void; removeFromCart: (productId: string) => void;
+  /** false when the shopper must sign in first; the piece is added by itself once they have */
+  addToCart: (product: Product) => boolean;
+  forgetWaiting: () => void;
+  removeFromCart: (productId: string) => void;
   updateQuantity: (productId: string, quantity: number) => void;
   clearCart: () => void;
   totalItems: number;
@@ -13,11 +16,25 @@ interface CartContextType {
   setIsCartOpen: (open: boolean) => void;
 }
 
+// The piece a shopper chose before signing in. Kept in this tab's storage because
+// signing in with Google leaves the site and comes back.
+const WAITING = 'dhanak_waiting';
+const WAIT_MS = 30 * 60 * 1000;
+
+function takeWaiting(): Product | null {
+  try {
+    const saved = JSON.parse(sessionStorage.getItem(WAITING) ?? 'null');
+    sessionStorage.removeItem(WAITING);
+    return saved && Date.now() - saved.at < WAIT_MS ? saved.product : null;
+  } catch {
+    return null;
+  }
+}
+
 const CartContext = createContext<CartContextType | undefined>(undefined);
 
 export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  const { user } = useAuth();
-  const [showAuthModal, setShowAuthModal] = useState(false);
+  const { user, askSignIn } = useAuth();
   const [cart, setCart] = useState<CartItem[]>(() => {
     const savedCart = localStorage.getItem('dhanak_cart');
     return savedCart ? JSON.parse(savedCart) : [];
@@ -28,11 +45,7 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
     localStorage.setItem('dhanak_cart', JSON.stringify(cart));
   }, [cart]);
 
-  const addToCart = useCallback((product: Product, onNeedAuth?: () => void) => {
-    if (!user) {
-      onNeedAuth?.();
-      return;
-    }
+  const putInCart = useCallback((product: Product) => {
     setCart(prevCart => {
       const existingItem = prevCart.find(item => item.id === product.id);
       if (existingItem) {
@@ -43,7 +56,25 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
       return [...prevCart, { ...product, quantity: 1 }];
     });
     setIsCartOpen(true);
-  }, [user]);
+  }, []);
+
+  const addToCart = useCallback((product: Product) => {
+    if (!user) {
+      try { sessionStorage.setItem(WAITING, JSON.stringify({ product, at: Date.now() })); } catch { /* storage is off */ }
+      askSignIn();
+      return false;
+    }
+    putInCart(product);
+    return true;
+  }, [user, askSignIn, putInCart]);
+
+  const forgetWaiting = useCallback(() => { takeWaiting(); }, []);
+
+  useEffect(() => {
+    if (!user) return;
+    const product = takeWaiting();
+    if (product) putInCart(product);
+  }, [user, putInCart]);
 
   const removeFromCart = useCallback((productId: string) => {
     setCart(prevCart => prevCart.filter(item => item.id !== productId));
@@ -71,7 +102,7 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
   }, 0);
 
   return (
-    <CartContext.Provider value={{ cart, addToCart, removeFromCart, updateQuantity, clearCart, totalItems, totalPrice, isCartOpen, setIsCartOpen }}>
+    <CartContext.Provider value={{ cart, addToCart, forgetWaiting, removeFromCart, updateQuantity, clearCart, totalItems, totalPrice, isCartOpen, setIsCartOpen }}>
       {children}
     </CartContext.Provider>
   );

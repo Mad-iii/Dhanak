@@ -1,6 +1,6 @@
-import React, { createContext, useContext, useEffect, useState } from 'react';
+import React, { createContext, useCallback, useContext, useEffect, useState } from 'react';
 import { Session, User } from '@supabase/supabase-js';
-import { assertGoogleAvailable, supabase } from '../lib/supabase';
+import { assertGoogleAvailable, oauthError, supabase } from '../lib/supabase';
 
 // ---------------------------------------------------------------------------
 // The shape exposed to the rest of the app is identical to before.
@@ -15,9 +15,14 @@ interface AuthContextType {
     user: AuthUser | null;
     loading: boolean;
     loginWithEmail: (email: string, password: string) => Promise<void>;
-    registerWithEmail: (email: string, password: string, name: string) => Promise<void>;
+    /** false when the shopper must first confirm their email address */
+    registerWithEmail: (email: string, password: string, name: string) => Promise<boolean>;
     loginWithGoogle: () => Promise<void>;
     logout: () => Promise<void>;
+    /** The shop is open to everyone; the sign-in box shows only when something needs an account. */
+    signInOpen: boolean;
+    askSignIn: () => void;
+    closeSignIn: () => void;
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
@@ -66,6 +71,10 @@ function toAuthUser(supabaseUser: User): AuthUser {
 export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
     const [user, setUser] = useState<AuthUser | null>(null);
     const [loading, setLoading] = useState(true);
+    // A Google sign-in that failed comes back to the site: show the box again with the reason
+    const [signInOpen, setSignInOpen] = useState(Boolean(oauthError));
+    const askSignIn = useCallback(() => setSignInOpen(true), []);
+    const closeSignIn = useCallback(() => setSignInOpen(false), []);
 
     useEffect(() => {
         // On mount, check if there's already a session in localStorage
@@ -107,7 +116,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     };
 
     const registerWithEmail = async (email: string, password: string, name: string) => {
-        const { error } = await supabase.auth.signUp({
+        const { data, error } = await supabase.auth.signUp({
             email,
             password,
             options: {
@@ -115,6 +124,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
             },
         });
         if (error) throw new Error(error.message);
+        return Boolean(data.session);
     };
 
     const loginWithGoogle = async () => {
@@ -135,7 +145,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     };
 
     return (
-        <AuthContext.Provider value={{ user, loading, loginWithEmail, registerWithEmail, loginWithGoogle, logout }}>
+        <AuthContext.Provider value={{ user, loading, loginWithEmail, registerWithEmail, loginWithGoogle, logout, signInOpen, askSignIn, closeSignIn }}>
             {children}
         </AuthContext.Provider>
     );

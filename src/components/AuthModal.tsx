@@ -5,31 +5,35 @@ import { useAuth } from '../context/AuthContext';
 import { oauthError } from '../lib/supabase';
 
 interface Props {
-    onClose: () => void;
-    onSuccess?: () => void;
-    required?: boolean; // when true: no X button, no backdrop dismiss
+    onClose: () => void;   // signed in, or on the way to Google
+    onDismiss: () => void; // the shopper closed the box
 }
 
-export const AuthModal: React.FC<Props> = ({ onClose, onSuccess, required = false }) => {
+export const AuthModal: React.FC<Props> = ({ onClose, onDismiss }) => {
     const { loginWithEmail, registerWithEmail, loginWithGoogle } = useAuth();
     const [mode, setMode] = useState<'login' | 'register'>('login');
     const [email, setEmail] = useState('');
     const [password, setPassword] = useState('');
     const [name, setName] = useState('');
     const [error, setError] = useState(oauthError);
+    const [notice, setNotice] = useState('');
     const [loading, setLoading] = useState(false);
 
     const handle = async () => {
         setError('');
+        setNotice('');
         setLoading(true);
         try {
             if (mode === 'login') {
                 await loginWithEmail(email, password);
             } else {
                 if (!name.trim()) { setError('Name is required'); setLoading(false); return; }
-                await registerWithEmail(email, password, name);
+                if (!(await registerWithEmail(email, password, name))) {
+                    setNotice('Almost there. Open the link we sent to your email, then sign in here.');
+                    setMode('login');
+                    return;
+                }
             }
-            onSuccess?.();
             onClose();
         } catch (e: any) {
             setError(e.message?.replace('Firebase: ', '') ?? 'Something went wrong');
@@ -43,7 +47,6 @@ export const AuthModal: React.FC<Props> = ({ onClose, onSuccess, required = fals
         setLoading(true);
         try {
             await loginWithGoogle();
-            onSuccess?.();
             onClose();
         } catch (e: any) {
             setError(e.message?.replace('Firebase: ', '') ?? 'Something went wrong');
@@ -52,17 +55,13 @@ export const AuthModal: React.FC<Props> = ({ onClose, onSuccess, required = fals
         }
     };
 
-    const handleBackdropClick = () => {
-        if (!required) onClose();
-    };
-
     return (
         <motion.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             className="fixed inset-0 z-[200] flex items-center justify-center p-4 bg-brand-black/70 backdrop-blur-md"
-            onClick={handleBackdropClick}
+            onClick={onDismiss}
         >
             <motion.div
                 initial={{ scale: 0.9, y: 20 }}
@@ -71,17 +70,9 @@ export const AuthModal: React.FC<Props> = ({ onClose, onSuccess, required = fals
                 className="bg-brand-ivory w-full max-w-md border-4 border-brand-black shadow-[16px_16px_0px_#FF0080] p-10 relative"
                 onClick={e => e.stopPropagation()}
             >
-                {!required && (
-                    <button onClick={onClose} className="absolute top-4 right-4 bg-brand-black text-white p-2">
-                        <X className="w-5 h-5" />
-                    </button>
-                )}
-
-                {required && (
-                    <div className="mb-6 px-4 py-3 bg-brand-black text-white text-[10px] font-black uppercase tracking-widest text-center">
-                        Sign in to access Dhanak
-                    </div>
-                )}
+                <button onClick={onDismiss} aria-label="Close" className="absolute top-4 right-4 bg-brand-black text-white p-2">
+                    <X className="w-5 h-5" />
+                </button>
 
                 <h2 className="text-4xl font-display font-black italic mb-2">
                     {mode === 'login' ? 'Welcome Back.' : 'Join Dhanak.'}
@@ -114,6 +105,10 @@ export const AuthModal: React.FC<Props> = ({ onClose, onSuccess, required = fals
                         onChange={e => setPassword(e.target.value)}
                         className="w-full border-2 border-brand-black p-4 font-bold focus:outline-none focus:border-brand-magenta"
                     />
+
+                    {notice && (
+                        <p className="text-[10px] font-black uppercase tracking-widest text-brand-turquoise">{notice}</p>
+                    )}
 
                     {error && (
                         <p className="text-[10px] font-black uppercase tracking-widest text-brand-magenta">{error}</p>

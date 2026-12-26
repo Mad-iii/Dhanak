@@ -38,6 +38,7 @@ interface Props {
     productName: string;
     storeId: string;
     currentUser: { email: string; name?: string } | null;
+    onSignIn: () => void;
 }
 
 function Stars({ rating, size = 18 }: { rating: number; size?: number }) {
@@ -72,7 +73,7 @@ function ClickableStars({ value, onChange }: { value: number; onChange: (v: numb
     );
 }
 
-export default function ProductReviews({ productId, productName, storeId, currentUser }: Props) {
+export default function ProductReviews({ productId, productName, storeId, currentUser, onSignIn }: Props) {
     const [reviews, setReviews] = useState<Review[]>([]);
     const [stats, setStats] = useState<ReviewStats | null>(null);
     const [showAll, setShowAll] = useState(false);
@@ -298,7 +299,7 @@ export default function ProductReviews({ productId, productName, storeId, curren
 
                 {!currentUser ? (
                     <p style={{ color: "#6b7280", fontSize: 14 }}>
-                        Please <a href="/login" style={{ color: "#111827", fontWeight: 600, textDecoration: "underline" }}>log in</a> to leave a review.
+                        Please <button type="button" onClick={onSignIn} style={{ color: "#111827", fontWeight: 600, textDecoration: "underline" }}>log in</button> to leave a review.
                     </p>
                 ) : alreadyDone || submitted ? (
                     <div style={{

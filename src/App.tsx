@@ -8,13 +8,14 @@ import { ProductDetail } from './pages/ProductDetail';
 import { Cart } from './pages/Cart';
 import { Checkout } from './pages/Checkout';
 import { Story } from './pages/Story';
-import { CartProvider } from './context/CartContext';
+import { CartProvider, useCart } from './context/CartContext';
 import { ProductsProvider } from './context/ProductsContext';
 import { AuthModal } from './components/AuthModal';
 import { useAuth } from './context/AuthContext';
 
 const AppGate: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  const { user, loading } = useAuth();
+  const { user, loading, signInOpen, closeSignIn } = useAuth();
+  const { forgetWaiting } = useCart();
 
   if (loading) {
     return (
@@ -27,10 +28,10 @@ const AppGate: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   return (
     <>
       <AnimatePresence>
-        {!user && (
+        {!user && signInOpen && (
           <AuthModal
-            required
-            onClose={() => { }} // no-op — cannot be dismissed
+            onClose={closeSignIn}
+            onDismiss={() => { forgetWaiting(); closeSignIn(); }}
           />
         )}
       </AnimatePresence>

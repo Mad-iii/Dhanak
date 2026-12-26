@@ -19,13 +19,13 @@ export const ProductDetail = () => {
     const [selectedSize, setSelectedSize] = useState('Standard');
 
     const { addToCart } = useCart();
-    const { user } = useAuth();
+    const { user, askSignIn } = useAuth();
 
     const [isAdded, setIsAdded] = useState(false);
 
     const handleAddToCart = () => {
         if (!product) return;
-        addToCart(product);
+        if (!addToCart(product)) return;
         setIsAdded(true);
         setTimeout(() => setIsAdded(false), 2000);
     };
@@ -266,6 +266,7 @@ export const ProductDetail = () => {
                             email: user.email ?? '',
                             name: user.displayName ?? user.email?.split('@')[0] ?? '',
                         } : null}
+                        onSignIn={askSignIn}
                     />
                 </div>
 
