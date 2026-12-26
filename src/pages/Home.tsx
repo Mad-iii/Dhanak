@@ -1,11 +1,10 @@
 import React from 'react';
 import { motion, useScroll, useTransform } from 'motion/react';
 import { ArrowRight, Star, ShoppingBag } from 'lucide-react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 import { BackgroundOverlay, DhanakMandala, ZardoziStar, MirrorWork, PhulkariGrid } from '../components/Layout';
 import { useProducts } from '../context/ProductsContext';
-import { useCart } from '../context/CartContext';
-import CircularGallery from '../components/CircularGallery';
+import { PieceRow } from '../components/PieceRow';
 import { RevealText } from '../components/Typography';
 
 const Hero = () => {
@@ -14,10 +13,10 @@ const Hero = () => {
     const rotate = useTransform(scrollY, [0, 1000], [0, 45]);
 
     return (
-        <section className="relative min-h-[90vh] md:min-h-[100vh] flex items-center overflow-hidden bg-brand-ivory border-b-4 border-brand-black pt-20 md:pt-0">
+        <section className="relative md:min-h-[100vh] flex items-center overflow-hidden bg-brand-ivory border-b-4 border-brand-black pt-4 md:pt-10 lg:pt-0">
             <BackgroundOverlay />
 
-            <div className="container mx-auto px-6 grid grid-cols-1 lg:grid-cols-12 gap-12 md:gap-16 items-center relative z-10">
+            <div className="container mx-auto px-6 grid grid-cols-1 lg:grid-cols-12 gap-6 md:gap-16 items-center relative z-10">
                 <div className="lg:col-span-6 text-center md:text-left">
                     <motion.div
                         initial={{ opacity: 0, y: 30 }}
@@ -26,33 +25,33 @@ const Hero = () => {
                     >
                         <div className="inline-flex items-center gap-3 bg-brand-black text-white px-3 md:px-4 py-1.5 md:py-2 border-2 border-brand-yellow mb-4 md:mb-8 shadow-[4px_4px_0px_#FF0080]">
                             <span className="w-2 h-2 rounded-full bg-brand-turquoise animate-pulse" />
-                            <span className="text-[9px] md:text-[10px] font-black uppercase tracking-widest">Heritage Series '26</span>
+                            <span className="text-[11px] md:text-[12px] font-black uppercase tracking-widest">Heritage Series '26</span>
                         </div>
 
                         <RevealText
                             text="Woven in Vivid Light."
-                            className="text-4xl sm:text-5xl md:text-9xl font-palmor font-black leading-[0.85] text-brand-black mb-6 md:mb-8 text-shadow-rituals justify-center md:justify-start"
+                            className="text-5xl md:text-9xl font-palmor font-black leading-[0.9] md:leading-[0.85] text-brand-black mb-4 md:mb-8 text-shadow-rituals justify-center md:justify-start"
                         />
 
-                        <p className="text-base md:text-2xl max-w-lg mb-8 md:mb-12 text-brand-black font-semibold leading-tight mx-auto md:mx-0">
+                        <p className="text-sm sm:text-base md:text-2xl max-w-lg mb-5 md:mb-12 text-brand-black font-semibold leading-tight mx-auto md:mx-0">
                             Where heritage meets the heavy-duty maximalism of the modern soul. High-end craft, low-key cool.
                         </p>
 
-                        <div className="flex flex-col sm:flex-row gap-4 md:gap-6 justify-center md:justify-start">
-                            <Link to="/shop" className="bg-brand-coral text-white px-8 md:px-10 py-4 md:py-5 text-[10px] md:text-xs font-black uppercase tracking-[0.2em] flex items-center justify-center gap-4 group border-2 border-brand-black shadow-[4px_4px_0px_#1A0A00] md:shadow-[6px_6px_0px_#1A0A00] hover:shadow-none hover:translate-x-1 hover:translate-y-1 transition-all">
+                        <div className="flex flex-row gap-3 md:gap-6 justify-center md:justify-start">
+                            <Link to="/shop" className="flex-1 sm:flex-none whitespace-nowrap bg-brand-coral text-white px-3 md:px-10 py-3.5 md:py-5 text-[11px] md:text-xs font-black uppercase tracking-wider md:tracking-[0.2em] flex items-center justify-center gap-2 md:gap-4 group border-2 border-brand-black shadow-[4px_4px_0px_#1A0A00] md:shadow-[6px_6px_0px_#1A0A00] hover:shadow-none hover:translate-x-1 hover:translate-y-1 transition-all">
                                 The Collection
                                 <ArrowRight className="w-4 h-4 md:w-5 md:h-5 group-hover:translate-x-2 transition-transform" />
                             </Link>
-                            <Link to="/story" className="bg-white text-brand-black px-8 md:px-10 py-4 md:py-5 text-[10px] md:text-xs font-black uppercase tracking-[0.2em] border-2 border-brand-black hover:bg-brand-yellow transition-all flex items-center justify-center">
+                            <Link to="/story" className="flex-1 sm:flex-none whitespace-nowrap bg-white text-brand-black px-3 md:px-10 py-3.5 md:py-5 text-[11px] md:text-xs font-black uppercase tracking-wider md:tracking-[0.2em] border-2 border-brand-black hover:bg-brand-yellow transition-all flex items-center justify-center">
                                 Our Heritage
                             </Link>
                         </div>
                     </motion.div>
                 </div>
 
-                <div className="lg:col-span-6 relative mt-8 md:mt-0">
+                <div className="lg:col-span-6 relative">
                     <motion.div style={{ y: y1 }} className="relative z-10 flex justify-center">
-                        <div className="relative w-full max-w-[300px] md:max-w-[500px] aspect-[4/5]">
+                        <div className="relative w-full max-w-[330px] md:max-w-[500px] aspect-[4/5]">
                             <motion.img
                                 initial={{ opacity: 0, scale: 0.8, rotate: -5 }}
                                 animate={{ opacity: 1, scale: 1, rotate: 0 }}
@@ -75,22 +74,10 @@ const Hero = () => {
 };
 
 const FeaturedProducts = () => {
-    const navigate = useNavigate();
-    const { addToCart } = useCart();
     const { products } = useProducts();
 
-    const galleryItems = React.useMemo(() => products.map(p => ({
-        image: p.img,
-        text: `${p.name} • PKR ${p.price}`,
-        id: p.id
-    })), [products]);
-
-    const handleItemClick = React.useCallback((id: string) => {
-        navigate(`/product/${id}`);
-    }, [navigate]);
-
     return (
-        <section className="py-16 md:py-32 bg-brand-ivory relative overflow-hidden h-[800px] md:h-[1200px]">
+        <section className="pt-12 pb-10 md:pt-20 md:pb-16 bg-brand-ivory relative overflow-hidden">
             <div className="absolute top-0 right-0 w-[80vw] md:w-[50vw] h-[80vw] md:h-[50vw] bg-brand-magenta/5 rounded-full blur-[80px] md:blur-[120px] -translate-y-1/2 translate-x-1/4" />
             <div className="absolute bottom-0 left-0 w-[70vw] md:w-[40vw] h-[70vw] md:h-[40vw] bg-brand-turquoise/5 rounded-full blur-[60px] md:blur-[100px] translate-y-1/4 -translate-x-1/4" />
 
@@ -98,19 +85,19 @@ const FeaturedProducts = () => {
                 <ZardoziStar className="w-full h-full animate-spin-slow" />
             </div>
 
-            <div className="container mx-auto px-6 relative z-10 h-full flex flex-col">
-                <div className="mb-8 md:mb-12 flex flex-col md:flex-row items-center justify-between gap-8">
+            <div className="container mx-auto px-6 relative z-10">
+                <div className="mb-6 md:mb-0 flex flex-col md:flex-row items-center justify-between gap-8">
                     <div className="text-center md:text-left">
                         <h3 className="text-5xl md:text-[10rem] font-display font-black text-brand-black leading-[0.8] italic tracking-tighter text-shadow-rituals">The <br className="hidden md:block" /> Hits.</h3>
                         <div className="w-32 md:w-64 h-2 md:h-4 bg-brand-magenta mt-4 md:mt-6 shadow-[4px_4px_0px_#FFE600] md:shadow-[8px_8px_0px_#FFE600] mx-auto md:mx-0" />
                     </div>
 
-                    <div className="hidden lg:block absolute left-1/2 top-0 -translate-x-1/2 pointer-events-none z-0 mt-[-20px] text-center">
+                    <div className="hidden lg:block absolute left-1/2 top-0 -translate-x-1/2 pointer-events-none z-0 mt-6 text-center">
                         <p className="text-xs font-black uppercase tracking-[0.5em] text-brand-turquoise mb-2">Heritage in Motion</p>
-                        <p className="text-[10px] font-bold uppercase tracking-[0.3em] opacity-40">Drag to Spin. Click to Claim.</p>
+                        <p className="text-[12px] font-bold uppercase tracking-[0.3em] opacity-60">Drag to Spin. Click to Claim.</p>
                     </div>
 
-                    <div className="hidden md:block w-96 h-[500px] pointer-events-none mt-[-100px]">
+                    <div className="hidden md:block w-72 h-[380px] pointer-events-none">
                         <motion.img
                             initial={{ opacity: 0, x: 50 }}
                             whileInView={{ opacity: 1, x: 0 }}
@@ -127,15 +114,8 @@ const FeaturedProducts = () => {
                     whileInView={{ opacity: 1, y: 0 }}
                     viewport={{ once: true, amount: 0.2 }}
                     transition={{ duration: 0.8, delay: 0.2 }}
-                    className="flex-grow relative mt-10 mx-[calc(50%-50vw)]"
                 >
-                    <CircularGallery
-                        items={galleryItems}
-                        bend={2}
-                        textColor="#1A0A00"
-                        font="900 48px sans-serif"
-                        onItemClick={handleItemClick}
-                    />
+                    <PieceRow products={products} className="h-[640px]" />
                 </motion.div>
             </div>
         </section>
@@ -161,17 +141,17 @@ const MarqueeStrip = () => (
 
 const CategoryGrid = () => {
     return (
-        <section className="py-40 bg-brand-ivory relative border-t-8 border-brand-black">
+        <section className="py-20 md:py-32 bg-brand-ivory relative border-t-8 border-brand-black">
             <div className="container mx-auto px-6">
-                <div className="mb-16 md:mb-24 flex flex-col md:flex-row items-start md:items-end justify-between gap-8 md:gap-12">
+                <div className="mb-10 md:mb-20 flex flex-col lg:flex-row items-start lg:items-end justify-between gap-8 md:gap-12">
                     <div className="max-w-2xl">
-                        <h3 className="text-[10px] font-black uppercase tracking-[0.5em] text-brand-magenta mb-6">Discovery</h3>
+                        <h3 className="text-[12px] font-black uppercase tracking-[0.25em] text-brand-magenta mb-6">Discovery</h3>
                         <RevealText
                             text="The Fragments of Dhanak"
                             className="text-5xl md:text-8xl font-palmor font-black leading-none italic uppercase tracking-tighter"
                         />
                     </div>
-                    <p className="text-xs md:text-sm font-black uppercase tracking-[0.2em] opacity-40 max-w-xs md:text-right">
+                    <p className="text-xs md:text-sm font-black uppercase tracking-[0.2em] opacity-40 max-w-xs lg:text-right leading-relaxed">
                         Explore the spectrum of craft, curated for the modern heritage seeker.
                     </p>
                 </div>
@@ -224,7 +204,7 @@ const CategoryGrid = () => {
                         <div className="absolute inset-0 bg-brand-turquoise/5 group-hover:bg-brand-turquoise/0 transition-colors" />
                         <div className="absolute bottom-8 left-8">
                             <h4 className="text-4xl font-display font-black text-brand-black italic tracking-tighter">Bangles</h4>
-                            <p className="text-[10px] font-black uppercase tracking-[0.2em] opacity-80">Rhythm & Bloom</p>
+                            <p className="text-[12px] font-black uppercase tracking-[0.2em] opacity-80">Rhythm & Bloom</p>
                         </div>
                     </Link>
 
@@ -306,7 +286,7 @@ export const Home = () => {
                         whileInView={{ opacity: 1, scale: 1 }}
                         transition={{ duration: 1 }}
                     >
-                        <p className="text-[10px] font-black uppercase tracking-[0.5em] text-brand-yellow mb-8 md:mb-12 italic">Our Soul</p>
+                        <p className="text-[12px] font-black uppercase tracking-[0.25em] text-brand-yellow mb-8 md:mb-12 italic">Our Soul</p>
                         <h3 className="text-3xl md:text-8xl font-palmor font-black italic max-w-5xl mx-auto leading-tight tracking-tighter mb-12 md:mb-16">
                             "Jewelry isn't just <span className="text-brand-magenta underline decoration-2 md:decoration-4 underline-offset-4 md:underline-offset-8 decoration-brand-magenta">ornament</span>; it's the physical fragment of a <span className="text-brand-turquoise">dream</span> passed down through blood and thread."
                         </h3>

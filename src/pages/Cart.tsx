@@ -4,11 +4,10 @@ import { Link } from 'react-router-dom';
 import { Trash2, Plus, Minus, ArrowRight, ShoppingBag } from 'lucide-react';
 import { BackgroundOverlay } from '../components/Layout';
 import { useCart } from '../context/CartContext';
+import { DELIVERY, pkr } from '../lib/price';
 
 export const Cart = () => {
     const { cart, removeFromCart, updateQuantity, totalPrice } = useCart();
-
-    const formattedTotal = new Intl.NumberFormat('en-PK').format(totalPrice);
 
     if (cart.length === 0) {
         return (
@@ -40,12 +39,12 @@ export const Cart = () => {
                                         <img src={item.img} alt={item.name} className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700" />
                                     </div>
                                     <div className="flex-grow flex flex-col justify-between">
-                                        <div className="flex justify-between items-start">
+                                        <div className="flex justify-between items-start gap-4">
                                             <div>
-                                                <h3 className="text-3xl font-display font-black uppercase italic mb-2">{item.name}</h3>
-                                                <p className="text-[10px] font-black uppercase tracking-[0.2em] text-brand-turquoise">The Heirloom Collection</p>
+                                                <h3 className="text-2xl sm:text-3xl font-display font-black uppercase italic mb-2">{item.name}</h3>
+                                                <p className="text-[12px] font-black uppercase tracking-[0.2em] text-brand-turquoise">The Heirloom Collection</p>
                                             </div>
-                                            <p className="text-2xl font-display font-black italic text-brand-magenta">PKR {item.price}</p>
+                                            <p className="text-2xl font-display font-black italic text-brand-magenta whitespace-nowrap">{pkr(item.price)}</p>
                                         </div>
                                         <div className="flex justify-between items-end mt-8">
                                             <div className="flex items-center gap-4 border-2 border-brand-black p-2">
@@ -82,21 +81,21 @@ export const Cart = () => {
                             <div className="space-y-4 mb-8">
                                 <div className="flex justify-between text-brand-ivory/60 font-bold uppercase text-xs tracking-widest">
                                     <span>Subtotal</span>
-                                    <span>PKR {formattedTotal}</span>
+                                    <span>{pkr(totalPrice)}</span>
                                 </div>
                                 <div className="flex justify-between text-brand-ivory/60 font-bold uppercase text-xs tracking-widest">
-                                    <span>Shipping</span>
-                                    <span className="text-brand-turquoise">Free</span>
+                                    <span>Delivery</span>
+                                    <span className="text-brand-turquoise">{pkr(DELIVERY)}</span>
                                 </div>
                                 <div className="flex justify-between text-2xl font-display font-black italic pt-4">
                                     <span>Total</span>
-                                    <span className="text-brand-yellow">PKR {formattedTotal}</span>
+                                    <span className="text-brand-yellow">{pkr(totalPrice + DELIVERY)}</span>
                                 </div>
                             </div>
                             <Link to="/checkout" className="w-full block text-center bg-brand-magenta text-white py-6 text-sm font-black uppercase tracking-[0.3em] shadow-[8px_8px_0px_rgba(255,255,255,0.1)] hover:bg-white hover:text-brand-black transition-all">
                                 Checkout <ArrowRight className="inline-block ml-2 w-4 h-4" />
                             </Link>
-                            <p className="text-[8px] text-white/40 uppercase tracking-widest mt-6 text-center">Handcrafted products take 3-5 business days to ship.</p>
+                            <p className="text-[11px] text-white/40 uppercase tracking-widest mt-6 text-center">Handcrafted products take 3-5 business days to ship.</p>
                         </div>
                     </div>
                 </div>

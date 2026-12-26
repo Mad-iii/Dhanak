@@ -4,6 +4,7 @@ import { useNavigate, Link } from 'react-router-dom';
 import { ShieldCheck, Truck, CreditCard } from 'lucide-react';
 import { BackgroundOverlay } from '../components/Layout';
 import { useCart } from '../context/CartContext';
+import { DELIVERY, pkr } from '../lib/price';
 import { useAuth } from '../context/AuthContext';
 import { placeOrder } from '../services/portal';
 export const Checkout = () => {
@@ -23,8 +24,7 @@ export const Checkout = () => {
             }));
         }
     }, [user]);
-    const DELIVERY_CHARGE = 300;
-    const finalTotal = totalPrice + DELIVERY_CHARGE;
+    const finalTotal = totalPrice + DELIVERY;
 
     const [formData, setFormData] = useState({
         firstName: '',
@@ -44,8 +44,6 @@ export const Checkout = () => {
     const [isProcessing, setIsProcessing] = useState(false);
     const [orderNumber, setOrderNumber] = useState('');
 
-    const formattedTotal = new Intl.NumberFormat('en-PK').format(finalTotal);
-    const subtotalFormatted = new Intl.NumberFormat('en-PK').format(totalPrice);
 
     useEffect(() => {
         if (step === 3) {
@@ -211,8 +209,8 @@ export const Checkout = () => {
                 <div className="max-w-4xl mx-auto">
                     <h2 className="text-5xl md:text-7xl font-palmor font-black text-brand-black mb-12 italic tracking-tighter">The Gateway.</h2>
 
-                    <div className="grid grid-cols-1 md:grid-cols-12 gap-12">
-                        <div className="md:col-span-8 flex flex-col gap-8">
+                    <div className="grid grid-cols-1 lg:grid-cols-12 gap-12">
+                        <div className="lg:col-span-8 flex flex-col gap-8">
                             {/* Step Indicators */}
                             <div className="flex gap-4 mb-8">
                                 {[1, 2, 3].map(s => (
@@ -226,7 +224,7 @@ export const Checkout = () => {
                                         <h3 className="text-3xl font-display font-black italic flex items-center gap-4"><Truck className="w-8 h-8 text-brand-turquoise" /> Shipping Details</h3>
                                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
                                             <div className="flex flex-col gap-2">
-                                                <label className="text-[10px] font-black uppercase tracking-widest text-brand-black/60">First Name *</label>
+                                                <label className="text-[12px] font-black uppercase tracking-widest text-brand-black/60">First Name *</label>
                                                 <input
                                                     type="text"
                                                     name="firstName"
@@ -235,10 +233,10 @@ export const Checkout = () => {
                                                     className={`border-2 p-4 focus:outline-none focus:border-brand-magenta font-bold transition-colors ${errors.firstName ? 'border-brand-magenta bg-brand-magenta/5' : 'border-brand-black'}`}
                                                     placeholder="E.g. Zoya"
                                                 />
-                                                {errors.firstName && <span className="text-[10px] font-bold text-brand-magenta uppercase tracking-tighter">{errors.firstName}</span>}
+                                                {errors.firstName && <span className="text-[12px] font-bold text-brand-magenta uppercase tracking-tighter">{errors.firstName}</span>}
                                             </div>
                                             <div className="flex flex-col gap-2">
-                                                <label className="text-[10px] font-black uppercase tracking-widest text-brand-black/60">Last Name *</label>
+                                                <label className="text-[12px] font-black uppercase tracking-widest text-brand-black/60">Last Name *</label>
                                                 <input
                                                     type="text"
                                                     name="lastName"
@@ -247,10 +245,10 @@ export const Checkout = () => {
                                                     className={`border-2 p-4 focus:outline-none focus:border-brand-magenta font-bold transition-colors ${errors.lastName ? 'border-brand-magenta bg-brand-magenta/5' : 'border-brand-black'}`}
                                                     placeholder="E.g. Ali"
                                                 />
-                                                {errors.lastName && <span className="text-[10px] font-bold text-brand-magenta uppercase tracking-tighter">{errors.lastName}</span>}
+                                                {errors.lastName && <span className="text-[12px] font-bold text-brand-magenta uppercase tracking-tighter">{errors.lastName}</span>}
                                             </div>
                                             <div className="sm:col-span-2 flex flex-col gap-2">
-                                                <label className="text-[10px] font-black uppercase tracking-widest text-brand-black/60">Shipping Address *</label>
+                                                <label className="text-[12px] font-black uppercase tracking-widest text-brand-black/60">Shipping Address *</label>
                                                 <input
                                                     type="text"
                                                     name="address"
@@ -259,10 +257,10 @@ export const Checkout = () => {
                                                     className={`border-2 p-4 focus:outline-none focus:border-brand-magenta font-bold transition-colors ${errors.address ? 'border-brand-magenta bg-brand-magenta/5' : 'border-brand-black'}`}
                                                     placeholder="Street, Haveli, House #"
                                                 />
-                                                {errors.address && <span className="text-[10px] font-bold text-brand-magenta uppercase tracking-tighter">{errors.address}</span>}
+                                                {errors.address && <span className="text-[12px] font-bold text-brand-magenta uppercase tracking-tighter">{errors.address}</span>}
                                             </div>
                                             <div className="flex flex-col gap-2">
-                                                <label className="text-[10px] font-black uppercase tracking-widest text-brand-black/60">City *</label>
+                                                <label className="text-[12px] font-black uppercase tracking-widest text-brand-black/60">City *</label>
                                                 <input
                                                     type="text"
                                                     name="city"
@@ -271,10 +269,10 @@ export const Checkout = () => {
                                                     className={`border-2 p-4 focus:outline-none focus:border-brand-magenta font-bold transition-colors ${errors.city ? 'border-brand-magenta bg-brand-magenta/5' : 'border-brand-black'}`}
                                                     placeholder="E.g. Lahore"
                                                 />
-                                                {errors.city && <span className="text-[10px] font-bold text-brand-magenta uppercase tracking-tighter">{errors.city}</span>}
+                                                {errors.city && <span className="text-[12px] font-bold text-brand-magenta uppercase tracking-tighter">{errors.city}</span>}
                                             </div>
                                             <div className="flex flex-col gap-2">
-                                                <label className="text-[10px] font-black uppercase tracking-widest text-brand-black/60">Phone Number *</label>
+                                                <label className="text-[12px] font-black uppercase tracking-widest text-brand-black/60">Phone Number *</label>
                                                 <input
                                                     type="text"
                                                     name="phone"
@@ -283,12 +281,12 @@ export const Checkout = () => {
                                                     className={`border-2 p-4 focus:outline-none focus:border-brand-magenta font-bold transition-colors ${errors.phone ? 'border-brand-magenta bg-brand-magenta/5' : 'border-brand-black'}`}
                                                     placeholder="03XX XXXXXXX"
                                                 />
-                                                {errors.phone && <span className="text-[10px] font-bold text-brand-magenta uppercase tracking-tighter">{errors.phone}</span>}
+                                                {errors.phone && <span className="text-[12px] font-bold text-brand-magenta uppercase tracking-tighter">{errors.phone}</span>}
                                             </div>
                                         </div>
                                         <button
                                             onClick={proceedToPayment}
-                                            className="w-full bg-brand-black text-white py-6 text-sm font-black uppercase tracking-[0.3em] hover:bg-brand-magenta shadow-[8px_8px_0px_#FFE600] active:shadow-none active:translate-x-1 active:translate-y-1 transition-all"
+                                            className="w-full bg-brand-black text-white py-6 text-sm font-black uppercase tracking-wider sm:tracking-[0.3em] hover:bg-brand-magenta shadow-[8px_8px_0px_#FFE600] active:shadow-none active:translate-x-1 active:translate-y-1 transition-all"
                                         >
                                             Proceed to Ritual
                                         </button>
@@ -300,7 +298,7 @@ export const Checkout = () => {
                                         <div className="flex justify-between items-center">
                                             <h3 className="text-3xl font-display font-black italic flex items-center gap-4"><CreditCard className="w-8 h-8 text-brand-coral" /> Payment Magic</h3>
                                             {(paymentMethod === 'card' || paymentMethod === 'bank') && (
-                                                <div className="bg-brand-black text-white px-3 py-1 text-[10px] font-black tracking-[0.2em] uppercase italic">
+                                                <div className="bg-brand-black text-white px-3 py-1 text-[12px] font-black tracking-[0.2em] uppercase italic">
                                                     Powered by <span className="text-brand-turquoise">SAFEPAY</span>
                                                 </div>
                                             )}
@@ -321,7 +319,7 @@ export const Checkout = () => {
                                                     className={`border-2 p-6 flex flex-col items-center gap-4 transition-all ${paymentMethod === m.id ? 'border-brand-magenta bg-brand-magenta/5 shadow-[6px_6px_0px_#1A0A00]' : 'border-brand-black hover:bg-brand-ivory'}`}
                                                 >
                                                     <m.icon className={`w-8 h-8 ${paymentMethod === m.id ? 'text-brand-magenta' : 'text-brand-black'}`} />
-                                                    <span className="font-black text-[10px] tracking-widest text-center">{m.name}</span>
+                                                    <span className="font-black text-[12px] tracking-widest text-center">{m.name}</span>
                                                 </button>
                                             ))}
                                         </div>
@@ -330,7 +328,7 @@ export const Checkout = () => {
                                             {paymentMethod === 'card' && (
                                                 <div className="space-y-6 animate-in fade-in duration-500">
                                                     <div className="flex flex-col gap-2">
-                                                        <label className="text-[10px] font-black uppercase tracking-widest text-brand-black/60">Card Number</label>
+                                                        <label className="text-[12px] font-black uppercase tracking-widest text-brand-black/60">Card Number</label>
                                                         <input
                                                             name="cardNumber"
                                                             value={formData.cardNumber}
@@ -338,11 +336,11 @@ export const Checkout = () => {
                                                             className="border-2 border-brand-black p-4 focus:outline-none focus:border-brand-magenta font-mono font-bold tracking-[0.2em]"
                                                             placeholder="XXXX XXXX XXXX XXXX"
                                                         />
-                                                        {errors.cardNumber && <span className="text-[10px] font-bold text-brand-magenta uppercase">{errors.cardNumber}</span>}
+                                                        {errors.cardNumber && <span className="text-[12px] font-bold text-brand-magenta uppercase">{errors.cardNumber}</span>}
                                                     </div>
                                                     <div className="grid grid-cols-2 gap-4">
                                                         <div className="flex flex-col gap-2">
-                                                            <label className="text-[10px] font-black uppercase tracking-widest text-brand-black/60">Expiry Date</label>
+                                                            <label className="text-[12px] font-black uppercase tracking-widest text-brand-black/60">Expiry Date</label>
                                                             <input
                                                                 name="expiry"
                                                                 value={formData.expiry}
@@ -352,7 +350,7 @@ export const Checkout = () => {
                                                             />
                                                         </div>
                                                         <div className="flex flex-col gap-2">
-                                                            <label className="text-[10px] font-black uppercase tracking-widest text-brand-black/60">CVC</label>
+                                                            <label className="text-[12px] font-black uppercase tracking-widest text-brand-black/60">CVC</label>
                                                             <input
                                                                 name="cvc"
                                                                 value={formData.cvc}
@@ -371,7 +369,7 @@ export const Checkout = () => {
                                                         <div className="flex flex-col gap-6">
                                                             <p className="text-sm font-bold opacity-60">Enter your account number to receive a payment notification in your banking app.</p>
                                                             <div className="flex flex-col gap-2">
-                                                                <label className="text-[10px] font-black uppercase tracking-widest text-brand-black/60">Account Number</label>
+                                                                <label className="text-[12px] font-black uppercase tracking-widest text-brand-black/60">Account Number</label>
                                                                 <input
                                                                     name="accountNumber"
                                                                     value={formData.accountNumber}
@@ -379,7 +377,7 @@ export const Checkout = () => {
                                                                     className="border-2 border-brand-black p-4 focus:outline-none focus:border-brand-magenta font-mono font-bold text-xl"
                                                                     placeholder="0000000000"
                                                                 />
-                                                                {errors.accountNumber && <span className="text-[10px] font-bold text-brand-magenta uppercase">{errors.accountNumber}</span>}
+                                                                {errors.accountNumber && <span className="text-[12px] font-bold text-brand-magenta uppercase">{errors.accountNumber}</span>}
                                                             </div>
                                                         </div>
                                                     )}
@@ -388,17 +386,17 @@ export const Checkout = () => {
                                                         <div className="text-center py-8 space-y-4">
                                                             <div className="w-12 h-12 border-4 border-brand-magenta border-t-transparent rounded-full mx-auto animate-spin" />
                                                             <p className="font-bold uppercase tracking-widest text-xs">Waiting for app approval...</p>
-                                                            <p className="text-[10px] opacity-60">Check your banking app for a Safepay notification.</p>
+                                                            <p className="text-[12px] opacity-60">Check your banking app for a Safepay notification.</p>
                                                         </div>
                                                     )}
 
                                                     {bankStep === 3 && (
                                                         <div className="flex flex-col gap-6">
-                                                            <div className="bg-brand-turquoise/20 p-4 border-2 border-brand-turquoise text-[10px] font-black uppercase tracking-widest">
+                                                            <div className="bg-brand-turquoise/20 p-4 border-2 border-brand-turquoise text-[12px] font-black uppercase tracking-widest">
                                                                 NOTIFICATION APPROVED. PLEASE ENTER THE OTP SENT TO YOUR DEVICE.
                                                             </div>
                                                             <div className="flex flex-col gap-2">
-                                                                <label className="text-[10px] font-black uppercase tracking-widest text-brand-black/60">OTP CODE</label>
+                                                                <label className="text-[12px] font-black uppercase tracking-widest text-brand-black/60">OTP CODE</label>
                                                                 <input
                                                                     name="otp"
                                                                     value={formData.otp}
@@ -406,7 +404,7 @@ export const Checkout = () => {
                                                                     className="border-2 border-brand-black p-4 focus:outline-none focus:border-brand-magenta font-mono font-black text-3xl text-center tracking-[0.5em]"
                                                                     placeholder="0000"
                                                                 />
-                                                                {errors.otp && <span className="text-[10px] font-bold text-brand-magenta uppercase">{errors.otp}</span>}
+                                                                {errors.otp && <span className="text-[12px] font-bold text-brand-magenta uppercase">{errors.otp}</span>}
                                                             </div>
                                                         </div>
                                                     )}
@@ -416,12 +414,12 @@ export const Checkout = () => {
                                             {paymentMethod === 'cod' && (
                                                 <div className="py-8 bg-brand-ivory border-2 border-dashed border-brand-black text-center space-y-2">
                                                     <p className="font-bold uppercase tracking-widest text-xs italic">Heritage delivered to your door.</p>
-                                                    <p className="text-[10px] opacity-60 italic">Pay cash upon receipt of the ritual.</p>
+                                                    <p className="text-[12px] opacity-60 italic">Pay cash upon receipt of the ritual.</p>
                                                 </div>
                                             )}
                                         </div>
 
-                                        {errors.order && <p className="text-[10px] font-bold text-brand-magenta uppercase">{errors.order}</p>}
+                                        {errors.order && <p className="text-[12px] font-bold text-brand-magenta uppercase">{errors.order}</p>}
 
                                         <div className="flex gap-4">
                                             <button
@@ -485,30 +483,30 @@ export const Checkout = () => {
                             </div>
                         </div>
 
-                        <div className="md:col-span-4">
+                        <div className="lg:col-span-4">
                             <div className="bg-brand-black text-brand-ivory p-8 border-4 border-brand-turquoise sticky top-32">
                                 <h4 className="text-xs font-black uppercase tracking-[0.4em] mb-8 border-b border-white/20 pb-4">Manifest</h4>
                                 <div className="space-y-4 mb-8 max-h-[300px] overflow-y-auto pr-2 custom-scrollbar">
                                     {cart.map(item => (
                                         <div key={item.id} className="flex justify-between items-start text-sm gap-4">
                                             <span className="opacity-60">{item.name} x{item.quantity}</span>
-                                            <span className="font-mono whitespace-nowrap text-xs">PKR {item.price}</span>
+                                            <span className="font-mono whitespace-nowrap text-xs">{pkr(item.price)}</span>
                                         </div>
                                     ))}
                                 </div>
-                                <div className="space-y-3 mb-6 pt-4 border-t border-white/10 text-[10px] font-bold uppercase tracking-widest">
+                                <div className="space-y-3 mb-6 pt-4 border-t border-white/10 text-[12px] font-bold uppercase tracking-widest">
                                     <div className="flex justify-between opacity-60">
                                         <span>Subtotal</span>
-                                        <span>PKR {subtotalFormatted}</span>
+                                        <span>{pkr(totalPrice)}</span>
                                     </div>
                                     <div className="flex justify-between text-brand-turquoise">
                                         <span>Delivery Charges</span>
-                                        <span>PKR 300</span>
+                                        <span className="whitespace-nowrap">{pkr(DELIVERY)}</span>
                                     </div>
                                 </div>
                                 <div className="flex justify-between items-center text-xl font-display font-black pt-4 border-t-2 border-dashed border-white/20">
                                     <span>Total</span>
-                                    <span className="text-brand-yellow italic underline decoration-brand-magenta decoration-4 underline-offset-4">PKR {formattedTotal}</span>
+                                    <span className="text-brand-yellow italic underline decoration-brand-magenta decoration-4 underline-offset-4">{pkr(finalTotal)}</span>
                                 </div>
                             </div>
                         </div>

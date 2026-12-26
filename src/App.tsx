@@ -8,6 +8,8 @@ import { ProductDetail } from './pages/ProductDetail';
 import { Cart } from './pages/Cart';
 import { Checkout } from './pages/Checkout';
 import { Story } from './pages/Story';
+import { Wishlist } from './pages/Wishlist';
+import { WishlistProvider } from './context/WishlistContext';
 import { CartProvider, useCart } from './context/CartContext';
 import { ProductsProvider } from './context/ProductsContext';
 import { AuthModal } from './components/AuthModal';
@@ -43,7 +45,7 @@ const AppGate: React.FC<{ children: React.ReactNode }> = ({ children }) => {
 export default function App() {
   return (
     <ProductsProvider>
-      <CartProvider>
+      <WishlistProvider><CartProvider>
         <AppGate>
           <Router>
             <Routes>
@@ -51,6 +53,7 @@ export default function App() {
                 <Route index element={<Home />} />
                 <Route path="shop" element={<Shop />} />
                 <Route path="product/:id" element={<ProductDetail />} />
+                <Route path="wishlist" element={<Wishlist />} />
                 <Route path="cart" element={<Cart />} />
                 <Route path="checkout" element={<Checkout />} />
                 <Route path="story" element={<Story />} />
@@ -58,7 +61,7 @@ export default function App() {
             </Routes>
           </Router>
         </AppGate>
-      </CartProvider>
+      </CartProvider></WishlistProvider>
     </ProductsProvider>
   );
 }

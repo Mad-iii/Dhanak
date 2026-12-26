@@ -69,3 +69,14 @@ export async function placeOrder(order: {
         throw new Error(body?.error ?? 'Could not place the order');
     }
 }
+
+// "Rainbow Mail": keeps the address with the shop's customers in Owner-portal.
+// Only the email is sent, so a customer who is already there keeps their name.
+export async function joinMail(email: string): Promise<void> {
+    const res = await fetch(`${PORTAL_URL}/api/auth/customers`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email: email.trim().toLowerCase(), storeSlug: STORE_SLUG }),
+    });
+    if (!res.ok) throw new Error('Could not save the email');
+}

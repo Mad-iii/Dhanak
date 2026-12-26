@@ -1,18 +1,20 @@
 import React, { useState, useEffect } from 'react';
-import { useParams, Link, useNavigate } from 'react-router-dom';
+import { createPortal } from 'react-dom';
+import { useParams, Link } from 'react-router-dom';
 import { motion, AnimatePresence } from 'motion/react';
 import { ShoppingBag, ArrowLeft, Heart, Share2, Check } from 'lucide-react';
 import { useProducts } from '../context/ProductsContext';
 import { BackgroundOverlay, DhanakMandala } from '../components/Layout';
 import { useCart } from '../context/CartContext';
 import { useAuth } from '../context/AuthContext';
-import CircularGallery from '../components/CircularGallery';
+import { PieceRow } from '../components/PieceRow';
+import { useWishlist } from '../context/WishlistContext';
 import { MagneticWrapper } from '../components/Effects';
+import { pkr } from '../lib/price';
 import ProductReviews from '../components/ProductReviews';
 
 export const ProductDetail = () => {
     const { id } = useParams();
-    const navigate = useNavigate();
     const { products, loading } = useProducts();
     const product = products.find(p => p.id === id);
     const [activeImage, setActiveImage] = useState(product?.img || '');
@@ -22,6 +24,8 @@ export const ProductDetail = () => {
     const { user, askSignIn } = useAuth();
 
     const [isAdded, setIsAdded] = useState(false);
+    const [shared, setShared] = useState(false);
+    const { saved, toggle } = useWishlist();
 
     const handleAddToCart = () => {
         if (!product) return;
@@ -41,27 +45,40 @@ export const ProductDetail = () => {
     if (loading) return <div className="min-h-screen flex items-center justify-center font-display text-4xl animate-pulse">Loading...</div>;
     if (!product) return <div className="min-h-screen flex items-center justify-center font-display text-4xl">Rainbow Lost...</div>;
 
-    const relatedHistory = products.filter(p => p.id !== id && p.category === product?.category).slice(0, 6);
-    const galleryItems = relatedHistory.map(p => ({
-        image: p.img,
-        text: `${p.name} • PKR ${p.price}`,
-        id: p.id
-    }));
+    const related = products.filter(p => p.id !== id)
+        .sort((a, b) => Number(b.category === product.category) - Number(a.category === product.category)).slice(0, 6);
+    const isSaved = saved.includes(product.id);
 
-    const handleRelatedClick = (relatedId: string) => {
-        navigate(`/product/${relatedId}`);
+    // Phones open their own share menu; elsewhere the link is copied
+    const share = async () => {
+        const link = `${window.location.origin}/product/${product.id}`;
+        if (navigator.share && window.matchMedia('(pointer: coarse)').matches) {
+            try {
+                await navigator.share({ title: `${product.name} | Dhanak`, url: link });
+                return;
+            } catch (e) {
+                if ((e as Error).name === 'AbortError') return;
+            }
+        }
+        try {
+            await navigator.clipboard.writeText(link);
+            setShared(true);
+            setTimeout(() => setShared(false), 2000);
+        } catch {
+            window.prompt('Copy this link', link);
+        }
     };
 
     return (
-        <div className="min-h-screen bg-brand-ivory relative overflow-hidden pb-32">
+        <div className="min-h-screen bg-brand-ivory relative overflow-hidden pb-12 md:pb-24">
             <BackgroundOverlay />
 
-            <div className="container mx-auto px-6 py-12 relative z-10">
-                <Link to="/shop" className="inline-flex items-center gap-2 font-black uppercase text-[10px] tracking-widest mb-12 hover:text-brand-magenta transition-colors group">
+            <div className="container mx-auto px-6 py-6 md:py-12 relative z-10">
+                <Link to="/shop" className="inline-flex items-center gap-2 font-black uppercase text-[12px] tracking-widest mb-6 md:mb-12 hover:text-brand-magenta transition-colors group">
                     <ArrowLeft className="w-4 h-4 group-hover:-translate-x-1 transition-transform" /> Back to Collection
                 </Link>
 
-                <div className="grid grid-cols-1 lg:grid-cols-12 gap-16 items-start mb-32">
+                <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-16 items-start mb-20 md:mb-32">
                     {/* Image Gallery */}
                     <div className="lg:col-span-7 grid grid-cols-1 md:grid-cols-12 gap-4">
                         <div className="md:col-span-2 flex md:flex-col gap-4 order-2 md:order-1">
@@ -118,7 +135,7 @@ export const ProductDetail = () => {
                                         src={product.gallery?.[1] || product.img}
                                         alt={product.name}
                                         referrerPolicy="no-referrer"
-                                        className="w-full h-full object-cover grayscale hover:grayscale-0 transition-all duration-700"
+                                        className="w-full h-full object-cover hover:scale-105 transition-transform duration-700"
                                         onError={(e) => { (e.target as HTMLImageElement).src = "https://placehold.co/800x800/FFE600/1A0A00?text=DETAIL"; }}
                                     />
                                 </div>
@@ -133,13 +150,13 @@ export const ProductDetail = () => {
                     {/* Details */}
                     <div className="lg:col-span-5">
                         <div className="flex items-center gap-4 mb-6">
-                            <span className={`px-4 py-1 text-[10px] font-black uppercase tracking-widest ${product.color} ${product.color === 'bg-brand-yellow' ? 'text-brand-black' : 'text-white'} border border-brand-black shadow-[4px_4px_0px_#000]`}>
+                            <span className={`px-4 py-1 text-[12px] font-black uppercase tracking-widest ${product.color} ${product.color === 'bg-brand-yellow' ? 'text-brand-black' : 'text-white'} border border-brand-black shadow-[4px_4px_0px_#000]`}>
                                 {product.tag || 'Heritage'}
                             </span>
                         </div>
 
                         <h2 className="text-4xl md:text-8xl font-palmor font-black text-brand-black mb-4 leading-tight uppercase italic text-shadow-rituals">{product.name}</h2>
-                        <p className="font-mono text-2xl md:text-3xl font-black text-brand-magenta mb-8 italic bg-brand-yellow inline-block px-4 border-2 border-brand-black">PKR {product.price}</p>
+                        <p className="font-mono text-2xl md:text-3xl font-black text-brand-magenta mb-8 italic bg-brand-yellow inline-block px-4 border-2 border-brand-black">{pkr(product.price)}</p>
 
                         <p className="text-lg md:xl leading-relaxed text-brand-black font-medium mb-12">
                             {product.description}
@@ -147,12 +164,12 @@ export const ProductDetail = () => {
 
                         <div className="mb-12">
                             <h5 className="text-xs font-black uppercase tracking-widest mb-4">Fit & Polish</h5>
-                            <div className="flex gap-4">
+                            <div className="flex flex-wrap gap-4">
                                 {['Standard', 'Bridal Size'].map(size => (
                                     <button
                                         key={size}
                                         onClick={() => setSelectedSize(size)}
-                                        className={`px-8 py-3 text-[10px] font-black uppercase tracking-widest border-2 border-brand-black transition-all ${selectedSize === size ? 'bg-brand-black text-white' : 'bg-transparent text-brand-black hover:bg-brand-yellow'}`}
+                                        className={`px-8 py-3 text-[12px] font-black uppercase tracking-widest border-2 border-brand-black transition-all ${selectedSize === size ? 'bg-brand-black text-white' : 'bg-transparent text-brand-black hover:bg-brand-yellow'}`}
                                     >
                                         {size}
                                     </button>
@@ -175,7 +192,7 @@ export const ProductDetail = () => {
                                                 exit={{ scale: 0.8, opacity: 0 }}
                                                 className="flex items-center gap-4"
                                             >
-                                                <Check className="w-5 h-5" /> Added to Ritual
+                                                <Check className="w-5 h-5" /> Added to Bag
                                             </motion.div>
                                         ) : (
                                             <motion.div
@@ -185,18 +202,18 @@ export const ProductDetail = () => {
                                                 exit={{ opacity: 0 }}
                                                 className="flex items-center gap-4"
                                             >
-                                                <ShoppingBag className="w-5 h-5" /> Add this Rainbow to Bag
+                                                <ShoppingBag className="w-5 h-5" /> Add to Bag
                                             </motion.div>
                                         )}
                                     </AnimatePresence>
                                 </button>
                             </MagneticWrapper>
                             <div className="flex gap-4">
-                                <button className="flex-1 border-2 border-brand-black py-4 flex items-center justify-center gap-2 hover:bg-white transition-all font-black text-[10px] uppercase tracking-widest">
-                                    <Heart className="w-4 h-4" /> Wishlist
+                                <button onClick={() => toggle(product.id)} aria-pressed={isSaved} className="flex-1 border-2 border-brand-black py-4 flex items-center justify-center gap-2 hover:bg-white transition-all font-black text-[12px] uppercase tracking-widest">
+                                    <Heart className={`w-4 h-4 ${isSaved ? 'fill-brand-magenta text-brand-magenta' : ''}`} /> {isSaved ? 'Saved' : 'Wishlist'}
                                 </button>
-                                <button className="flex-1 border-2 border-brand-black py-4 flex items-center justify-center gap-2 hover:bg-white transition-all font-black text-[10px] uppercase tracking-widest">
-                                    <Share2 className="w-4 h-4" /> Share
+                                <button onClick={share} className="flex-1 border-2 border-brand-black py-4 flex items-center justify-center gap-2 hover:bg-white transition-all font-black text-[12px] uppercase tracking-widest">
+                                    {shared ? <><Check className="w-4 h-4" /> Link copied</> : <><Share2 className="w-4 h-4" /> Share</>}
                                 </button>
                             </div>
                         </div>
@@ -210,32 +227,32 @@ export const ProductDetail = () => {
                     </div>
                 </div>
 
-                {/* Sticky Mobile Add to Cart */}
-                <div className="md:hidden fixed bottom-0 left-0 right-0 z-[100] bg-white border-t-4 border-brand-black p-4 flex items-center justify-between gap-4 animate-in slide-in-from-bottom duration-500">
+                {/* Phone add-to-bag bar: drawn on the page itself, so nothing on the page can show through it */}
+                {createPortal(<div className="md:hidden fixed bottom-0 left-0 right-0 z-[55] bg-white border-t-4 border-brand-black p-4 flex items-center justify-between gap-4 animate-in slide-in-from-bottom duration-500">
                     <div className="flex flex-col">
-                        <span className="text-[8px] font-black uppercase tracking-widest opacity-40">Price</span>
-                        <span className="text-lg font-mono font-black italic text-brand-magenta">PKR {product.price}</span>
+                        <span className="text-[11px] font-black uppercase tracking-widest opacity-60">Price</span>
+                        <span className="text-lg font-mono font-black italic text-brand-magenta">{pkr(product.price)}</span>
                     </div>
                     <button
                         onClick={handleAddToCart}
-                        className={`flex-1 py-4 px-6 text-[10px] font-black uppercase tracking-[0.2em] flex items-center justify-center gap-2 border-2 border-brand-black shadow-[4px_4px_0px_#000] active:translate-x-0.5 active:translate-y-0.5 active:shadow-none transition-all ${isAdded ? 'bg-brand-turquoise' : 'bg-brand-magenta text-white'}`}
+                        className={`flex-1 py-4 px-6 text-[12px] font-black uppercase tracking-[0.2em] flex items-center justify-center gap-2 border-2 border-brand-black shadow-[4px_4px_0px_#000] active:translate-x-0.5 active:translate-y-0.5 active:shadow-none transition-all ${isAdded ? 'bg-brand-turquoise' : 'bg-brand-magenta text-white'}`}
                     >
                         {isAdded ? (
                             <><Check className="w-4 h-4" /> Added</>
                         ) : (
-                            <><ShoppingBag className="w-4 h-4" /> Add to Ritual</>
+                            <><ShoppingBag className="w-4 h-4" /> Add to Bag</>
                         )}
                     </button>
-                </div>
+                </div>, document.body)}
 
                 {/* Heritage Story Section */}
-                <section className="py-32 border-y-4 border-brand-black bg-brand-black text-brand-ivory -mx-6 px-6 overflow-hidden relative mb-32">
+                <section className="py-16 md:py-32 border-y-4 border-brand-black bg-brand-black text-brand-ivory -mx-6 px-6 overflow-hidden relative mb-16 md:mb-32">
                     <div className="absolute top-10 right-10 w-64 h-64 text-brand-yellow opacity-10 animate-spin-slow">
                         <DhanakMandala className="w-full h-full" />
                     </div>
                     <div className="max-w-4xl mx-auto grid grid-cols-1 md:grid-cols-2 gap-16 items-center">
                         <div>
-                            <h3 className="text-[10px] font-black uppercase tracking-[0.5em] text-brand-turquoise mb-8">The Ancestral Thread</h3>
+                            <h3 className="text-[12px] font-black uppercase tracking-[0.25em] text-brand-turquoise mb-8">The Ancestral Thread</h3>
                             <h2 className="text-4xl md:text-7xl font-palmor font-black italic uppercase tracking-tighter leading-none mb-12">
                                 Crafted in the <span className="text-brand-magenta">Walled City</span>
                             </h2>
@@ -244,12 +261,12 @@ export const ProductDetail = () => {
                             </p>
                         </div>
                         <div className="relative">
-                            <div className="border-4 border-brand-ivory aspect-square overflow-hidden shadow-[16px_16px_0px_#FF0080]">
+                            <div className="border-4 border-brand-ivory aspect-[4/5] max-w-sm mx-auto overflow-hidden shadow-[16px_16px_0px_#FF0080]">
                                 <img
-                                    src="/products/phool-jhumka.webp"
-                                    alt="Dhanak jhumka earrings"
+                                    src={product.img}
+                                    alt={product.name}
                                     referrerPolicy="no-referrer"
-                                    className="w-full h-full object-cover grayscale hover:grayscale-0 transition-all duration-1000"
+                                    className="w-full h-full object-cover hover:scale-105 transition-transform duration-1000"
                                 />
                             </div>
                         </div>
@@ -257,7 +274,7 @@ export const ProductDetail = () => {
                 </section>
 
                 {/* Reviews Section */}
-                <div className="mt-32 pb-32 max-w-4xl mx-auto">
+                <div className="mt-16 md:mt-32 pb-8 md:pb-16 max-w-4xl mx-auto">
                     <ProductReviews
                         productId={product.id}
                         productName={product.name}
@@ -271,32 +288,18 @@ export const ProductDetail = () => {
                 </div>
 
                 {/* Related Products */}
-                <div className="mt-32 md:mt-48">
-                    <div className="flex flex-col md:flex-row justify-between items-start md:items-end mb-12 md:mb-16 gap-6 md:gap-8 text-center md:text-left">
+                <div className="mt-12 md:mt-24">
+                    <div className="flex flex-col md:flex-row justify-between items-start md:items-end mb-6 md:mb-8 gap-6 md:gap-8 text-center md:text-left">
                         <div>
                             <h3 className="text-5xl md:text-9xl font-palmor font-black italic uppercase tracking-tighter leading-[0.8] mb-4">
                                 You Might <br className="hidden md:block" /> <span className="text-brand-magenta">Also Adore</span>
                             </h3>
-                            <p className="text-[10px] font-black uppercase tracking-[0.4em] opacity-40 italic">Continue the Rainbow Ritual</p>
+                            <p className="text-[12px] font-black uppercase tracking-[0.25em] opacity-60 italic">Continue the Rainbow Ritual</p>
                         </div>
-                        <Link to="/shop" className="text-[10px] md:text-xs font-black uppercase tracking-widest border-b-2 border-brand-black pb-1 hover:text-brand-magenta hover:border-brand-magenta transition-all mx-auto md:mx-0">View Full Spectrum</Link>
+                        <Link to="/shop" className="text-[12px] md:text-xs font-black uppercase tracking-widest border-b-2 border-brand-black pb-1 hover:text-brand-magenta hover:border-brand-magenta transition-all mx-auto md:mx-0">View Full Spectrum</Link>
                     </div>
 
-                    <div className="h-[400px] md:h-[600px] -mx-6">
-                        {galleryItems.length > 0 ? (
-                            <CircularGallery
-                                items={galleryItems}
-                                bend={1.5}
-                                textColor="#1A0A00"
-                                font="900 24px sans-serif"
-                                onItemClick={handleRelatedClick}
-                            />
-                        ) : (
-                            <div className="w-full h-full flex items-center justify-center border-4 border-dashed border-brand-black/20">
-                                <p className="font-display text-2xl italic tracking-tighter opacity-40 text-center">The ritual is unique.</p>
-                            </div>
-                        )}
-                    </div>
+                    <PieceRow products={related} bend={1.5} className="h-[600px]" />
                 </div>
             </div>
         </div>

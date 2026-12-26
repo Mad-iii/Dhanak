@@ -42,6 +42,13 @@
     @apply bg-brand-ivory text-brand-black font-body relative cursor-none;
   }
 
+  /* Phones: no grey flash or wait on a tap, and no page zoom when typing */
+  html { -webkit-tap-highlight-color: transparent; }
+  button, a { touch-action: manipulation; }
+  @media (pointer: coarse) {
+    input, textarea, select { font-size: 16px !important; }
+  }
+
   /* Grain Texture Overlay */
   .grain {
     position: fixed;
@@ -85,6 +92,7 @@
 }
 
 @layer components {
+  .no-scrollbar { scrollbar-width: none; }
   .marquee-content {
     @apply flex whitespace-nowrap animate-marquee;
   }

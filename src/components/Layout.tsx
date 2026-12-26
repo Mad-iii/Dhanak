@@ -1,7 +1,10 @@
 import React, { useState, useEffect } from 'react';
 import { NavLink, Link, Outlet, useLocation, useNavigate } from 'react-router-dom';
-import { ShoppingBag, Menu, Instagram, Twitter, Pin, ArrowRight, X, Trash2, Plus, Minus, Check, LogOut } from 'lucide-react';
+import { ShoppingBag, Menu, ArrowRight, X, Trash2, Plus, Minus, Check, LogOut, Heart } from 'lucide-react';
+import { DELIVERY, pkr } from '../lib/price';
 import { motion, AnimatePresence } from 'motion/react';
+import { useWishlist } from '../context/WishlistContext';
+import { joinMail } from '../services/portal';
 import { useCart } from '../context/CartContext';
 import { CustomCursor } from './CustomCursor';
 import { useAuth } from '../context/AuthContext';
@@ -146,7 +149,7 @@ const CartDrawer = () => {
                   <p className="text-sm font-medium opacity-60 mb-8 max-w-[200px]">It seems you haven't captured any rainbow fragments yet.</p>
                   <button
                     onClick={() => setIsCartOpen(false)}
-                    className="bg-brand-black text-white px-8 py-4 text-[10px] font-black uppercase tracking-[0.2em] border-2 border-brand-black shadow-[4px_4px_0px_#FF0080] hover:shadow-none hover:translate-x-1 hover:translate-y-1 transition-all"
+                    className="bg-brand-black text-white px-8 py-4 text-[12px] font-black uppercase tracking-[0.2em] border-2 border-brand-black shadow-[4px_4px_0px_#FF0080] hover:shadow-none hover:translate-x-1 hover:translate-y-1 transition-all"
                   >
                     Start Your Journey
                   </button>
@@ -161,7 +164,7 @@ const CartDrawer = () => {
                       <div className="flex justify-between items-start">
                         <div>
                           <h4 className="text-sm font-black uppercase tracking-widest">{item.name}</h4>
-                          <p className="text-[10px] font-bold text-brand-magenta italic">PKR {item.price}</p>
+                          <p className="text-[12px] font-bold text-brand-magenta italic">{pkr(item.price)}</p>
                         </div>
                         <button
                           onClick={() => removeFromCart(item.id)}
@@ -197,11 +200,11 @@ const CartDrawer = () => {
               <div className="p-6 border-t-4 border-brand-black bg-white">
                 <div className="flex justify-between items-end mb-6">
                   <div className="flex flex-col">
-                    <span className="text-[10px] font-black uppercase tracking-[0.3em] opacity-40">Ritual Total</span>
-                    <span className="text-3xl font-mono font-black italic text-brand-black">PKR {totalPrice.toLocaleString()}</span>
+                    <span className="text-[12px] font-black uppercase tracking-[0.3em] opacity-60">Ritual Total</span>
+                    <span className="text-3xl font-mono font-black italic text-brand-black">{pkr(totalPrice)}</span>
                   </div>
-                  <div className="text-[9px] font-black uppercase tracking-widest opacity-40 text-right">
-                    Tax & Shipping <br /> Calculated at Checkout
+                  <div className="text-[11px] font-black uppercase tracking-widest opacity-60 text-right">
+                    + {pkr(DELIVERY)} <br /> Delivery
                   </div>
                 </div>
                 <button
@@ -210,7 +213,6 @@ const CartDrawer = () => {
                 >
                   Finalise fragments <ArrowRight className="w-5 h-5" />
                 </button>
-                <p className="text-[10px] font-black uppercase tracking-widest text-center mt-4 opacity-40">Free Express Delivery in Pakistan</p>
               </div>
             )}
           </motion.div>
@@ -234,12 +236,12 @@ const MobileUserSection: React.FC<{ onClose: () => void }> = ({ onClose }) => {
         </div>
         <div>
           <p className="text-white text-[11px] font-black uppercase tracking-wider">{firstName}</p>
-          <p className="text-white/50 text-[9px] font-bold truncate max-w-[140px]">{user.email}</p>
+          <p className="text-white/50 text-[11px] font-bold truncate max-w-[140px]">{user.email}</p>
         </div>
       </div>
       <button
         onClick={() => { logout(); onClose(); }}
-        className="flex items-center gap-2 text-[9px] font-black uppercase tracking-widest text-white/70 hover:text-white transition-colors"
+        className="flex items-center gap-2 text-[11px] font-black uppercase tracking-widest text-white/70 hover:text-white transition-colors"
       >
         <LogOut className="w-4 h-4" /> Out
       </button>
@@ -252,6 +254,7 @@ const Navbar = () => {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const location = useLocation();
   const { totalItems, setIsCartOpen } = useCart();
+  const { saved } = useWishlist();
   useEffect(() => {
     const handleScroll = () => setScrolled(window.scrollY > 50);
     window.addEventListener('scroll', handleScroll);
@@ -268,7 +271,7 @@ const Navbar = () => {
         <div className="container mx-auto px-6 flex justify-between items-center">
           <div className="flex items-center gap-12">
             <Menu className="w-6 h-6 lg:hidden cursor-pointer" onClick={() => setMobileMenuOpen(true)} />
-            <div className="hidden lg:flex gap-10 uppercase text-[10px] font-black tracking-[0.2em]">
+            <div className="hidden lg:flex gap-10 uppercase text-[12px] font-black tracking-[0.2em]">
               <NavLink to="/" className={({ isActive }) => `group relative ${isActive ? 'text-brand-magenta' : ''}`}>
                 Home
                 <span className="absolute -bottom-1 left-0 w-0 h-0.5 bg-brand-magenta transition-all group-hover:w-full" />
@@ -293,22 +296,26 @@ const Navbar = () => {
             <span className="text-brand-turquoise">k</span>
           </Link>
 
-          <div className="flex items-center gap-4">
+          <div className="flex items-center gap-3 sm:gap-4">
             <UserBadge />
+            <Link to="/wishlist" aria-label={`Wishlist, ${saved.length} saved`} title="Wishlist" className="hover:text-brand-magenta transition-colors">
+              <Heart className={`w-6 h-6 ${saved.length ? 'fill-brand-magenta text-brand-magenta' : ''}`} />
+            </Link>
             <button
               onClick={() => setIsCartOpen(true)}
+              aria-label="Open your bag"
               className="relative group cursor-pointer bg-transparent border-none p-0"
             >
               <ShoppingBag className="w-6 h-6" />
               {totalItems > 0 && (
-                <span className="absolute -top-2 -right-2 bg-brand-coral text-white text-[9px] font-black px-1.5 py-0.5 rounded-none border border-brand-black shadow-[2px_2px_0px_#1A0A00]">
+                <span className="absolute -top-3 -right-3 bg-brand-coral text-white text-[11px] leading-none font-black px-1 py-0.5 rounded-none border border-brand-black shadow-[2px_2px_0px_#1A0A00]">
                   {totalItems < 10 ? `0${totalItems}` : totalItems}
                 </span>
               )}
             </button>
             <button
               onClick={() => document.getElementById('newsletter')?.scrollIntoView({ behavior: 'smooth' })}
-              className="hidden sm:block bg-brand-black text-brand-ivory px-6 py-2.5 text-[10px] font-black uppercase tracking-widest hover:bg-white hover:text-brand-black border-2 border-brand-black transition-all"
+              className="hidden sm:block bg-brand-black text-brand-ivory px-6 py-2.5 text-[12px] font-black uppercase tracking-widest hover:bg-white hover:text-brand-black border-2 border-brand-black transition-all"
             >
               Join the Circle
             </button>
@@ -376,12 +383,7 @@ const Navbar = () => {
 
             <div className="mt-auto p-8 border-t border-white/20 bg-brand-black/10 relative z-10">
               <MobileUserSection onClose={() => setMobileMenuOpen(false)} />
-              <p className="text-[10px] font-black uppercase tracking-[0.3em] text-white/60 mb-6">Explore the Spectrum</p>
-              <div className="flex gap-8">
-                <Instagram className="text-white w-6 h-6" />
-                <Twitter className="text-white w-6 h-6" />
-                <Pin className="text-white w-6 h-6" />
-              </div>
+              <p className="text-white/80 text-sm font-bold">Punjabi heritage jewelry, crafted with soul in Old Lahore.</p>
             </div>
           </motion.div>
         )}
@@ -390,9 +392,53 @@ const Navbar = () => {
   );
 };
 
-const Footer = () => {
+const MailBox = () => {
+  const [email, setEmail] = useState('');
+  const [state, setState] = useState<'idle' | 'busy' | 'done' | 'failed'>('idle');
+
+  const submit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (state === 'busy') return;
+    setState('busy');
+    try {
+      await joinMail(email);
+      setState('done');
+      setEmail('');
+    } catch {
+      setState('failed');
+    }
+  };
+
+  if (state === 'done') {
+    return <p role="status" className="flex items-center gap-3 border-b-2 border-brand-turquoise py-4 text-sm font-black text-brand-turquoise"><Check className="w-5 h-5 shrink-0" /> You're on the list.</p>;
+  }
   return (
-    <footer className="bg-brand-black text-brand-ivory pt-32 pb-16 overflow-hidden relative border-t-4 border-brand-yellow">
+    <form onSubmit={submit}>
+      <div className="relative">
+        <input
+          type="email"
+          required
+          autoComplete="email"
+          enterKeyHint="send"
+          aria-label="Your email"
+          value={email}
+          onChange={e => { setEmail(e.target.value); setState('idle'); }}
+          placeholder="Your email"
+          className="w-full bg-transparent border-b-2 border-brand-ivory py-3 pr-12 text-base font-bold focus:outline-none focus:border-brand-magenta transition-colors placeholder:text-white/50"
+        />
+        <button type="submit" disabled={state === 'busy'} aria-label="Sign up" className="absolute right-0 bottom-1 p-2 text-brand-magenta hover:text-white transition-colors disabled:opacity-40">
+          <ArrowRight className="w-6 h-6" />
+        </button>
+      </div>
+      {state === 'failed' && <p role="alert" className="mt-3 text-sm font-bold text-brand-yellow">That didn't go through. Please try again.</p>}
+    </form>
+  );
+};
+
+const Footer = () => {
+  const location = useLocation();
+  return (
+    <footer className={`bg-brand-black text-brand-ivory pt-16 md:pt-28 overflow-hidden relative border-t-4 border-brand-yellow ${location.pathname.startsWith('/product/') ? 'pb-36 md:pb-12' : 'pb-12'}`}>
       <div className="absolute inset-0 opacity-10 pointer-events-none">
         <div className="grid grid-cols-4 md:grid-cols-6 gap-8 rotate-12">
           {[...Array(18)].map((_, i) => <DhanakMandala key={i} className="w-32 h-32 text-brand-magenta" />)}
@@ -400,23 +446,16 @@ const Footer = () => {
       </div>
 
       <div className="container mx-auto px-6 relative z-10">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-20 mb-24">
-          <div className="lg:col-span-12 xl:col-span-5">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 mb-14 md:mb-20">
+          <div className="lg:col-span-6">
             <Link to="/" className="text-6xl md:text-8xl font-display font-black text-brand-magenta italic mb-10 tracking-tighter block hover:opacity-80 transition-opacity">Dhanak</Link>
-            <p className="text-xl text-brand-ivory/70 mb-12 max-w-xl leading-relaxed font-medium">
+            <p className="text-xl text-brand-ivory/70 max-w-xl leading-relaxed font-medium">
               We are the curators of the rainbow. Dedicated to preserving the intricate beauty of Punjabi heritage jewelry for the bold generation.
             </p>
-            <div className="flex gap-6">
-              {[Instagram, Twitter, Pin].map((Icon, idx) => (
-                <a key={idx} href="#" className="w-14 h-14 border-2 border-brand-ivory/20 flex items-center justify-center hover:bg-brand-magenta hover:border-brand-magenta hover:-rotate-12 hover:-translate-y-2 transition-all">
-                  <Icon className="w-6 h-6" />
-                </a>
-              ))}
-            </div>
           </div>
 
-          <div className="lg:col-span-4 xl:col-span-2">
-            <h5 className="text-xs font-black uppercase tracking-[0.3em] text-brand-yellow mb-10 border-b border-brand-ivory/20 pb-4">Collections</h5>
+          <div className="lg:col-span-3">
+            <h5 className="text-xs font-black uppercase tracking-[0.3em] text-brand-yellow mb-6 border-b border-brand-ivory/20 pb-4">Collections</h5>
             <ul className="space-y-6 text-sm font-bold tracking-widest uppercase">
               <li><Link to="/shop" className="hover:text-brand-magenta transition-all flex items-center gap-2 group"><ArrowRight className="w-4 h-4 opacity-0 group-hover:opacity-100 transition-all -ml-6 group-hover:ml-0" /> Bridal Heritage</Link></li>
               <li><Link to="/shop" className="hover:text-brand-magenta transition-all flex items-center gap-2 group"><ArrowRight className="w-4 h-4 opacity-0 group-hover:opacity-100 transition-all -ml-6 group-hover:ml-0" /> Everyday Rainbow</Link></li>
@@ -424,38 +463,16 @@ const Footer = () => {
             </ul>
           </div>
 
-          <div className="lg:col-span-4 xl:col-span-2">
-            <h5 className="text-xs font-black uppercase tracking-[0.3em] text-brand-yellow mb-10 border-b border-brand-ivory/20 pb-4">Our Home</h5>
-            <ul className="space-y-6 text-sm font-bold tracking-widest uppercase">
-              <li><a href="#" className="hover:text-brand-magenta transition-all">Our Artisans</a></li>
-              <li><a href="#" className="hover:text-brand-magenta transition-all">The Craft Study</a></li>
-              <li><a href="#" className="hover:text-brand-magenta transition-all">Wholesale</a></li>
-            </ul>
-          </div>
-
-          <div id="newsletter" className="lg:col-span-4 xl:col-span-3">
-            <h5 className="text-xs font-black uppercase tracking-[0.3em] text-brand-yellow mb-10 border-b border-brand-ivory/20 pb-4">Rainbow Mail</h5>
+          <div id="newsletter" className="lg:col-span-3">
+            <h5 className="text-xs font-black uppercase tracking-[0.3em] text-brand-yellow mb-6 border-b border-brand-ivory/20 pb-4">Rainbow Mail</h5>
             <p className="text-xs mb-8 text-white font-bold leading-relaxed tracking-widest">Get early access to drops and heritage stories before anyone else.</p>
-            <div className="relative">
-              <input
-                type="email"
-                placeholder="READY FOR THE DROP?"
-                className="w-full bg-transparent border-b-2 border-brand-ivory py-4 text-xs font-black focus:outline-none focus:border-brand-magenta transition-colors placeholder:text-white/40 tracking-[0.2em]"
-              />
-              <button className="absolute right-0 bottom-4 text-brand-magenta hover:text-white transition-colors">
-                <ArrowRight className="w-6 h-6" />
-              </button>
-            </div>
+            <MailBox />
           </div>
         </div>
 
-        <div className="border-t-2 border-brand-ivory/10 pt-16 flex flex-col md:flex-row justify-between items-center gap-10 text-[10px] font-black uppercase tracking-[0.4em] text-white">
+        <div className="border-t-2 border-brand-ivory/10 pt-10 flex flex-col md:flex-row justify-between items-center gap-5 text-center text-[12px] font-black uppercase tracking-[0.2em] text-white">
           <p>© 2026 Dhanak World. Handcrafted with Heritage.</p>
           <p className="flex items-center gap-2 italic">Crafted with Soul in Old Lahore <span className="animate-pulse">✨</span></p>
-          <div className="flex gap-8">
-            <a href="#" className="hover:text-brand-magenta transition-colors">Cookies</a>
-            <a href="#" className="hover:text-brand-magenta transition-colors">Safety</a>
-          </div>
         </div>
       </div>
     </footer>

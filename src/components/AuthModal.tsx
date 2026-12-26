@@ -107,11 +107,11 @@ export const AuthModal: React.FC<Props> = ({ onClose, onDismiss }) => {
                     />
 
                     {notice && (
-                        <p className="text-[10px] font-black uppercase tracking-widest text-brand-turquoise">{notice}</p>
+                        <p className="text-[12px] font-black uppercase tracking-widest text-brand-turquoise">{notice}</p>
                     )}
 
                     {error && (
-                        <p className="text-[10px] font-black uppercase tracking-widest text-brand-magenta">{error}</p>
+                        <p className="text-[12px] font-black uppercase tracking-widest text-brand-magenta">{error}</p>
                     )}
 
                     <button
@@ -124,7 +124,7 @@ export const AuthModal: React.FC<Props> = ({ onClose, onDismiss }) => {
 
                     <div className="flex items-center gap-4">
                         <div className="flex-1 h-px bg-brand-black/20" />
-                        <span className="text-[10px] font-black uppercase tracking-widest opacity-40">or</span>
+                        <span className="text-[12px] font-black uppercase tracking-widest opacity-60">or</span>
                         <div className="flex-1 h-px bg-brand-black/20" />
                     </div>
 
@@ -138,7 +138,7 @@ export const AuthModal: React.FC<Props> = ({ onClose, onDismiss }) => {
 
                     <button
                         onClick={() => setMode(mode === 'login' ? 'register' : 'login')}
-                        className="w-full text-center text-[10px] font-black uppercase tracking-widest opacity-50 hover:opacity-100 hover:text-brand-magenta transition-all"
+                        className="w-full text-center text-[12px] font-black uppercase tracking-widest opacity-50 hover:opacity-100 hover:text-brand-magenta transition-all"
                     >
                         {mode === 'login' ? "Don't have an account? Register" : 'Already have an account? Sign In'}
                     </button>

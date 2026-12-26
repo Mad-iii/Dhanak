@@ -94,81 +94,33 @@ class Title {
     const ctx = canvas.getContext('2d');
     if (!ctx) throw new Error('Could not get 2d context');
 
-    // Make canvas large for quality
-    canvas.width = 600;
-    canvas.height = 300;
-
-    // Background for info section (brand-ivory)
-    ctx.fillStyle = '#FBFAF3'; 
+    // Name and price, always shown under the picture
+    canvas.width = 640;
+    canvas.height = 256;
+    ctx.fillStyle = '#FFF8EE';
     ctx.fillRect(0, 0, canvas.width, canvas.height);
-
-    // Subtle Grid Pattern (brand-black/5)
-    ctx.strokeStyle = 'rgba(26, 10, 0, 0.05)';
-    ctx.lineWidth = 1;
-    for(let i = 0; i < canvas.width; i += 40) {
-        ctx.beginPath();
-        ctx.moveTo(i, 0);
-        ctx.lineTo(i, canvas.height);
-        ctx.stroke();
-    }
-    for(let i = 0; i < canvas.height; i += 40) {
-        ctx.beginPath();
-        ctx.moveTo(0, i);
-        ctx.lineTo(canvas.width, i);
-        ctx.stroke();
-    }
-
-    // Border (brand-black)
     ctx.strokeStyle = '#1A0A00';
-    ctx.lineWidth = 20;
+    ctx.lineWidth = 16;
     ctx.strokeRect(0, 0, canvas.width, canvas.height);
-
-    // Text rendering
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
-    
+
     const [name, price] = this.text.split(' • ');
-    if (price) {
-        // Name
-        ctx.font = '900 italic 42px sans-serif';
-        ctx.fillStyle = '#1A0A00';
-        ctx.fillText(name.toUpperCase(), canvas.width / 2, canvas.height / 2 - 45);
-        
-        // Price Tag
-        ctx.fillStyle = '#FFE600'; // brand-yellow
-        const priceMetrics = ctx.measureText(price);
-        const priceWidth = priceMetrics.width + 40;
-        ctx.fillRect(canvas.width / 2 - priceWidth / 2, canvas.height / 2 + 10, priceWidth, 50);
-        ctx.strokeStyle = '#1A0A00';
-        ctx.lineWidth = 4;
-        ctx.strokeRect(canvas.width / 2 - priceWidth / 2, canvas.height / 2 + 10, priceWidth, 50);
-
-        ctx.font = '900 32px monospace';
-        ctx.fillStyle = '#1A0A00';
-        ctx.fillText(price, canvas.width / 2, canvas.height / 2 + 35);
-    } else {
-        ctx.font = this.font;
-        ctx.fillStyle = this.textColor;
-        ctx.fillText(this.text, canvas.width / 2, canvas.height / 2 - 20);
-    }
-
-    // Quick Add "Button" at bottom (brand-magenta)
-    ctx.fillStyle = '#FF0080'; 
-    ctx.fillRect(80, canvas.height - 100, canvas.width - 160, 60);
-    ctx.strokeStyle = '#1A0A00';
-    ctx.lineWidth = 4;
-    ctx.strokeRect(80, canvas.height - 100, canvas.width - 160, 60);
-    
-    // Shadow for button
+    let size = 62;
+    do { ctx.font = `italic 900 ${size}px "Bodoni Moda", serif`; size -= 2; }
+    while (size > 26 && ctx.measureText(name.toUpperCase()).width > canvas.width - 70);
     ctx.fillStyle = '#1A0A00';
-    ctx.fillRect(86, canvas.height - 94, canvas.width - 160, 60);
-    ctx.fillStyle = '#FF0080';
-    ctx.fillRect(80, canvas.height - 100, canvas.width - 160, 60);
-    ctx.strokeRect(80, canvas.height - 100, canvas.width - 160, 60);
-
-    ctx.fillStyle = '#FFFFFF';
-    ctx.font = '900 24px sans-serif';
-    ctx.fillText('ADD TO CART +', canvas.width / 2, canvas.height - 70);
+    ctx.fillText(name.toUpperCase(), canvas.width / 2, price ? 80 : canvas.height / 2);
+    if (price) {
+        ctx.font = 'italic 900 56px "Space Grotesk", sans-serif';
+        const w = ctx.measureText(price).width + 48;
+        ctx.fillStyle = '#FFE600';
+        ctx.fillRect((canvas.width - w) / 2, 136, w, 80);
+        ctx.lineWidth = 5;
+        ctx.strokeRect((canvas.width - w) / 2, 136, w, 80);
+        ctx.fillStyle = '#1A0A00';
+        ctx.fillText(price, canvas.width / 2, 179);
+    }
 
     const texture = new Texture(this.gl, {
       generateMipmaps: false,
@@ -484,7 +436,8 @@ class Media {
             mesh.position.y = 0;
             mesh.rotation.z = 0;
         } else {
-            const B_abs = Math.abs(this.bend);
+            // the same gentle tilt at the edges on a narrow phone as on a wide screen
+            const B_abs = Math.abs(this.bend) * Math.min(1, H / 18);
             const R = (H * H + B_abs * B_abs) / (2 * B_abs);
             const effectiveX = Math.min(Math.abs(x), H);
 
@@ -499,31 +452,18 @@ class Media {
         }
         mesh.position.z = offsetZ;
 
-        // Apply slide animation based on hoverValue
+        // the picture and its label sit together in the middle; on hover both rise a little
+        const label = this.title.mesh, gap = 0.12;
+        const arc = this.bend > 0 ? Math.min(Math.abs(this.bend), 2) * 0.35 * Math.min(1, this.viewport.width / 36) : 0;
+        const up = (label.scale.y + gap) / 2 + arc + this.hoverValue * 0.35;
+        mesh.position.y += up;
         if (mesh === this.plane) {
-            const lift = this.hoverValue * 1.5;
-            mesh.position.y += lift;
-            
-            // Info card (Title) slides DOWN from behind
-            // Sync its horizontal position and curve logic with the plane
-            this.title.mesh.position.x = mesh.position.x;
-            this.title.mesh.rotation.z = mesh.rotation.z;
-            
-            // It should be tucked perfectly behind at hoverValue 0
-            // and slide down to be just below the image at hoverValue 1
-            const slideDownDistance = this.plane.scale.y * 0.5 + this.title.mesh.scale.y * 0.5;
-            this.title.mesh.position.y = mesh.position.y - lift - (this.hoverValue * (slideDownDistance + 0.1));
-            
-            // Follow the same bend curve (Z-offset)
-            this.title.mesh.position.z = mesh.position.z - 0.01; 
-
-            // Sync uniforms for Title mesh
-            this.title.mesh.program.uniforms.uAlpha.value = this.hoverValue;
-            this.title.mesh.program.uniforms.uTime.value = this.program.uniforms.uTime.value;
-            this.title.mesh.program.uniforms.uSpeed.value = this.program.uniforms.uSpeed.value;
-        } else if (mesh === this.shadow1Mesh || mesh === this.shadow2Mesh) {
-            // Shadows move with the plane
-            mesh.position.y += this.hoverValue * 1.5;
+            const down = this.plane.scale.y / 2 + gap + label.scale.y / 2, turn = mesh.rotation.z;
+            label.rotation.z = turn;
+            label.position.set(mesh.position.x + Math.sin(turn) * down, mesh.position.y - Math.cos(turn) * down, mesh.position.z + 0.01);
+            label.program.uniforms.uAlpha.value = 1;
+            label.program.uniforms.uTime.value = this.program.uniforms.uTime.value;
+            label.program.uniforms.uSpeed.value = this.program.uniforms.uSpeed.value;
         }
     };
 
@@ -568,10 +508,11 @@ class Media {
         this.plane.program.uniforms.uViewportSizes.value = [this.viewport.width, this.viewport.height];
       }
     }
-    this.scale = this.screen.height / 1500; 
-    const h = (this.viewport.height * (650 * this.scale)) / this.screen.height; 
-    const w = (this.viewport.width * (500 * this.scale)) / this.screen.width; 
-    
+    // picture 56% of the height, 4:5 like the product pictures, never wider than 62% of a phone
+    const high = Math.min(this.screen.height * 0.56, this.screen.width * 0.62 * 1.25);
+    const h = this.viewport.height * high / this.screen.height;
+    const w = h * 0.8;
+
     [this.plane, this.shadow1Mesh, this.shadow2Mesh].forEach(m => {
         m.scale.y = h;
         m.scale.x = w;
@@ -581,9 +522,9 @@ class Media {
     });
 
     // Update Title mesh scale
-    const titleAspect = 600 / 300; // From canvas dimensions
+    const titleAspect = 640 / 256; // From canvas dimensions
     // Ensure the info card title is narrower than the image to hide behind curve
-    const textWidthScaled = w * 0.85;
+    const textWidthScaled = w;
     const textHeightScaled = textWidthScaled / titleAspect;
     this.title.mesh.scale.set(textWidthScaled, textHeightScaled, 1);
 
@@ -637,7 +578,7 @@ class App {
   start: number = 0;
   onItemClick?: (id: string) => void;
   raycast!: Raycast;
-  mouse: Vec2 = new Vec2();
+  mouse: Vec2 = new Vec2(-9, -9);
   clickStartPos: Vec2 = new Vec2();
 
   constructor(
@@ -795,11 +736,11 @@ class App {
     // Ensure all meshes have up-to-date world matrices before raycasting
     this.medias.forEach(m => m.plane.updateMatrixWorld());
     
-    const hits = this.raycast.intersectBounds(this.medias.map(m => m.plane));
+    const hits = this.raycast.intersectBounds(this.medias.flatMap(m => [m.plane, m.title.mesh]));
     
     if (hits.length > 0) {
         const hitPlane = hits[0];
-        const media = this.medias.find(m => m.plane === hitPlane);
+        const media = this.medias.find(m => m.plane === hitPlane || m.title.mesh === hitPlane);
         if (media && media.onClick) {
             media.onClick();
         }
@@ -846,9 +787,9 @@ class App {
     if (this.medias) {
       // Raycasting for hover
       this.raycast.castMouse(this.camera, this.mouse);
-      const hits = this.raycast.intersectBounds(this.medias.map(m => m.plane));
+      const hits = this.raycast.intersectBounds(this.medias.flatMap(m => [m.plane, m.title.mesh]));
       this.medias.forEach(media => {
-          media.isHovered = hits.includes(media.plane);
+          media.isHovered = hits.includes(media.plane) || hits.includes(media.title.mesh);
       });
 
       this.medias.forEach(media => media.update(this.scroll, direction));
@@ -944,7 +885,10 @@ export default function CircularGallery({
     if (!containerRef.current) return;
     
     let app: App | null = null;
-    try {
+    let gone = false;
+    const start = () => {
+      if (gone || !containerRef.current) return;
+      try {
       app = new App(containerRef.current, {
         items,
         bend,
@@ -958,9 +902,16 @@ export default function CircularGallery({
     } catch (e) {
       console.error('Failed to initialize CircularGallery App:', e);
       setHasWebGL(false);
-    }
-    
+      }
+    };
+    // the labels are drawn once, so wait for the site's own letters
+    Promise.race([
+      Promise.all([document.fonts.load('italic 900 60px "Bodoni Moda"'), document.fonts.load('900 60px "Space Grotesk"')]),
+      new Promise(done => setTimeout(done, 1500))
+    ]).catch(() => {}).then(start);
+
     return () => {
+      gone = true;
       if (app) app.destroy();
     };
   }, [items, bend, textColor, borderRadius, font, scrollSpeed, scrollEase, onItemClick]);
@@ -985,7 +936,7 @@ export default function CircularGallery({
                     />
                 </div>
                 <div className="p-3">
-                    <p className="text-[10px] font-black uppercase tracking-widest truncate">{item.text}</p>
+                    <p className="text-[12px] font-black uppercase tracking-widest truncate">{item.text}</p>
                 </div>
             </div>
           ))}

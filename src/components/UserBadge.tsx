@@ -62,14 +62,14 @@ export const UserBadge: React.FC = () => {
                             </div>
                             <div className="overflow-hidden">
                                 <p className="text-[11px] font-black uppercase tracking-widest leading-tight">{firstName}</p>
-                                <p className="text-[10px] font-bold opacity-40 truncate">{user.email}</p>
+                                <p className="text-[12px] font-bold opacity-60 truncate">{user.email}</p>
                             </div>
                         </div>
 
                         {/* Sign out */}
                         <button
                             onClick={() => { logout(); setOpen(false); }}
-                            className="w-full flex items-center gap-3 px-4 py-4 text-[10px] font-black uppercase tracking-widest hover:bg-brand-magenta hover:text-white transition-all group"
+                            className="w-full flex items-center gap-3 px-4 py-4 text-[12px] font-black uppercase tracking-widest hover:bg-brand-magenta hover:text-white transition-all group"
                         >
                             <LogOut className="w-4 h-4 group-hover:translate-x-0.5 transition-transform" />
                             Sign Out
